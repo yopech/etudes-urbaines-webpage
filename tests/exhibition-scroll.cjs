@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.documentElement.classList.contains('lenis-stopped'));
   await page.evaluate(()=>window.ExhibitionScroll.to(0,{immediate:true}));
   await page.locator('.scroll-cue').click();
-  await page.waitForTimeout(1100);assert((await page.url()).includes('#etude-1'));assert(await page.evaluate(()=>scrollY>700));
+  await page.waitForTimeout(1100);assert((await page.url()).includes('#etude-5'));assert(await page.evaluate(()=>scrollY>700));
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.body.dataset.scrollMode==='native');
   assert(!await page.locator('html').evaluate(el=>el.classList.contains('has-smooth-scroll')));
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>document.body.dataset.scrollMode==='locomotive');

@@ -25,16 +25,17 @@
     const scroll = window.scrollY;
     geometry = works.map((work) => {
       const section = work.section.getBoundingClientRect();
+      const top = section.top + scroll;
+      const height = section.height;
+      const lamp = work.section.querySelector(".spotlight");
+      if (!lamp) return { top, height, lampWidth: 0 };
       const art = work.artwork.getBoundingClientRect();
       const currentShift =
         parseFloat(work.section.style.getPropertyValue("--frame-y")) || 0;
       const placard = work.placard.getBoundingClientRect();
-      const lamp = work.section
-        .querySelector(".spotlight")
-        .getBoundingClientRect();
       return {
-        top: section.top + scroll,
-        height: section.height,
+        top,
+        height,
         x: art.left + art.width / 2,
         artTop: art.top + scroll - currentShift,
         artWidth: art.width,
@@ -42,7 +43,7 @@
         labelX: placard.left + placard.width / 2,
         labelTop: placard.top + scroll,
         labelHeight: placard.height,
-        lampWidth: lamp.width,
+        lampWidth: lamp.getBoundingClientRect().width,
         right: work.section.classList.contains("light-right"),
       };
     });
@@ -72,6 +73,11 @@
       distance = Infinity;
     geometry.forEach((g, i) => {
       const offset = g.top - scroll + g.height / 2 - height / 2;
+      if (Math.abs(offset) < distance) {
+        distance = Math.abs(offset);
+        closest = i;
+      }
+      if (!g.lampWidth) return;
       const proximity = Math.max(0, 1 - Math.abs(offset) / (height * 0.95));
       const light = 0.25 + 0.8 * proximity;
       const lampY = reduced.matches
@@ -127,10 +133,6 @@
         masks.push(
           `radial-gradient(ellipse ${width < 701 ? 200 : 280}px 280px at ${g.labelX}px ${g.labelTop - scroll + g.labelHeight * 0.5}px,#0007,transparent 90%)`,
         );
-      }
-      if (Math.abs(offset) < distance) {
-        distance = Math.abs(offset);
-        closest = i;
       }
     });
     if (pointer) {
@@ -268,11 +270,11 @@
     });
   }
   window.addEventListener("popstate", () => {
-    const route = location.hash.match(/^#(view|order)\/([1-4])$/);
+    const route = location.hash.match(/^#(view|order)\/([1-8])$/);
     if (route) {
       modalHistory = true;
       restoringHistory = true;
-      const work = works[Number(route[2]) - 1];
+      const work = works.find((item) => item.id === Number(route[2]));
       if (route[1] === "view") {
         order.close();
         if (!inspection.open) inspect(work, work.artwork);
@@ -294,7 +296,9 @@
     inspectionStatus.textContent = "Загрузка фотографии…";
     retryPhoto.hidden = true;
     zoom.disabled = true;
-    image.src = `photo-${currentWork.id}.jpg`;
+    image.src = currentWork.id <= 4
+      ? `photo-${currentWork.id}.jpg`
+      : catalog.works[currentWork.id - 1].source;
   }
   image.addEventListener("load", () => {
     image.hidden = false;
@@ -313,7 +317,7 @@
   function inspect(work, trigger) {
     currentWork = work;
     document.querySelector("#inspection-title").textContent =
-      `0${work.id} / 04 · ${work.title} · ${work.place}`;
+      `${work.title}, ${work.place}`;
     loadInspectionPhoto();
     image.alt = work.artwork.querySelector(".photo-window img").alt;
     paper.classList.remove("is-zoomed");
@@ -351,10 +355,10 @@
       geometry.imageHeight,
     );
     document.querySelector("#order-summary").textContent =
-      `Лист ${dimensions} см · изображение ≈ ${imageDimensions} см, без обрезки. Отпечаток ${price} ₽. ${framed ? "Рама и сборка рассчитываются отдельно." : "Защитная упаковка и тубус включены."} Доставка отдельно. Срок подтвердит автор.`;
+      `Лист ${dimensions} см, изображение ≈ ${imageDimensions} см, без обрезки. Отпечаток ${price} ₽. ${framed ? "Рама и сборка рассчитываются отдельно." : "Защитная упаковка и тубус включены."} Доставка отдельно. Срок подтвердит автор.`;
     const frameInfo = document.querySelector("#order-frame-note");
     frameInfo.hidden = !framed;
-    frameInfo.textContent = `${["Тёплое дерево", "Морёный дуб", "Шлифованная сталь", "Кованая сталь"][currentWork.id - 1]} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
+    frameInfo.textContent = `${(["Тёплое дерево", "Морёный дуб", "Шлифованная сталь", "Кованая сталь"][currentWork.id - 1] || "Графитовый алюминий")} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
     orderMessage = `Здравствуйте, Игорь! Хочу заказать «${currentWork.title}» (${currentWork.place}).\nЛист: ${dimensions} см, с сохранением пропорций оригинала.\nFujicolor Crystal Archive DPII Silk.\nКомплектация: ${framed ? "в кастомной раме, прошу рассчитать оформление и сборку" : "только отпечаток, без рамы и паспарту, доставка в тубусе"}.\nЦена отпечатка: ${price} ₽.\nПодскажите итоговую стоимость, срок и доставку.`;
     document.querySelector("#telegram-order").href =
       `https://t.me/yopech?text=${encodeURIComponent(orderMessage)}`;
@@ -362,7 +366,7 @@
   function requestOrder(work, trigger) {
     currentWork = work;
     document.querySelector("#order-work").textContent =
-      `«${work.title}» · ${work.place}`;
+      `«${work.title}», ${work.place}`;
     const edition = work.section.querySelector(
       'input[type="radio"]:checked',
     ).value;
@@ -380,14 +384,14 @@
     .querySelectorAll("[data-inspect]")
     .forEach((button) =>
       button.addEventListener("click", () =>
-        inspect(works[Number(button.dataset.inspect) - 1], button),
+        inspect(works.find((item) => item.id === Number(button.dataset.inspect)), button),
       ),
     );
   document
     .querySelectorAll("[data-order]")
     .forEach((button) =>
       button.addEventListener("click", () =>
-        requestOrder(works[Number(button.dataset.order) - 1], button),
+        requestOrder(works.find((item) => item.id === Number(button.dataset.order)), button),
       ),
     );
   document.querySelector("#inspect-order").addEventListener("click", () => {
@@ -465,12 +469,12 @@
     });
   });
   const directRoute = location.hash.match(
-    /^#(?:etude-([1-4])|(view|order)\/([1-4]))$/,
+    /^#(?:etude-([1-8])|(view|order)\/([1-8]))$/,
   );
   if (directRoute) {
     const openRoute = () => {
       globalThis.ExhibitionPower.openSilently();
-      const work = works[Number(directRoute[1] || directRoute[3]) - 1];
+      const work = works.find((item) => item.id === Number(directRoute[1] || directRoute[3]));
       requestAnimationFrame(() => {
         globalThis.ExhibitionScroll.to(work.section, { immediate: true });
         if (directRoute[2]) {

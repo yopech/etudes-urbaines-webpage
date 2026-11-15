@@ -94,7 +94,7 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     const fallback = await nojs.newPage();
     await fallback.goto(base);
     assert(await fallback.locator(".static-gallery").isVisible());
-    assert.equal(await fallback.locator(".static-gallery img").count(), 4);
+    assert.equal(await fallback.locator(".static-gallery img").count(), 8);
     const broken = await context.newPage();
     await broken.route("**/neon-partial.jpg", (route) => route.abort());
     await broken.goto(base);

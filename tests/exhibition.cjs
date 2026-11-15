@@ -25,23 +25,26 @@ const output = path.resolve(__dirname, '../test-results');
     await page.waitForTimeout(2900);
     assert.equal(await page.locator('#breaker').getAttribute('aria-checked'), 'true');
     assert.equal(await page.evaluate(() => document.querySelector('#exhibition').inert), false);
-    assert.equal(await page.locator('.exhibit-section').count(), 4);
+    assert.deepEqual(await page.locator('.exhibit-section').evaluateAll(sections => sections.map(section => section.id)),
+      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-1', 'etude-2', 'etude-3', 'etude-4']);
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-hero.png`) });
     assert.equal(await page.locator('.entrance-credit').count(), 0);
     assert.equal(await page.locator('.scroll-cue').getAttribute('aria-label'), 'Перейти к первой фотографии');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
     const hum = await page.locator('.neon-on').evaluate(el => el.getAnimations().map(a => a.animationName));
     assert(hum.includes('voltage-hum'));
-    for (let i = 1; i <= 4; i++) {
+    for (const i of [5, 6, 7, 8, 1, 2, 3, 4]) {
       const section = page.locator(`#etude-${i}`);
       await section.scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
-      const lamp = await section.locator('.spotlight').boundingBox();
-      assert(lamp.width >= 200 && lamp.width <= 310);
+      if (i !== 5) {
+        const lamp = await section.locator('.spotlight').boundingBox();
+        assert(lamp.width >= 200 && lamp.width <= 310);
+      }
       await page.screenshot({ path: path.join(output, `exhibition-${engine}-work-${i}.png`) });
       assert(await section.locator('.photo-window img').evaluate(el => el.complete && el.naturalWidth > 0));
       const mask = await page.locator('.concrete-wall').evaluate(el => getComputedStyle(el).maskImage);
-      assert(mask.includes('radial-gradient'));
+      if (i !== 5) assert(mask.includes('radial-gradient'));
     }
     await page.locator('#etude-1 [data-inspect]').first().click();
     assert(await page.locator('#inspection').isVisible());
@@ -49,9 +52,9 @@ const output = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('#zoom-toggle').getAttribute('aria-pressed'), 'true');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#inspection').isVisible(), false);
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 8; i++) {
       await page.locator(`#etude-${i} [data-order]`).click();
-      assert((await page.locator('#order-work').innerText()).includes(['Спасатель 03','Тбилиси','Сити в тумане','Космай'][i-1]));
+      assert((await page.locator('#order-work').innerText()).includes(await page.locator(`#title-${i}`).innerText()));
       await page.locator('#order-size').selectOption('large');
       await page.locator('#order input[value="frame"]').check();
       const href = await page.locator('#telegram-order').getAttribute('href');
@@ -66,7 +69,7 @@ const output = path.resolve(__dirname, '../test-results');
       await page.locator('#etude-1').scrollIntoViewIfNeeded();
       await page.waitForTimeout(350);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `horizontal overflow ${engine} ${width}`);
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 8; i++) {
         const rect = await page.locator(`#etude-${i} .museum-placard`).boundingBox();
         assert(rect.x >= 0 && rect.x + rect.width <= width + 1, `placard outside ${width}`);
       }
@@ -88,7 +91,7 @@ const output = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('#breaker').getAttribute('aria-checked'), 'false');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden');
     assert.deepEqual(errors, []);
-    console.log(`PASS ${engine}: entry, sustained flicker, four works, inspection, four order drafts, accessibility, 390–1440px, power-off`);
+    console.log(`PASS ${engine}: entry, sustained flicker, eight works, inspection, order drafts, accessibility, 320–1440px, power-off`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

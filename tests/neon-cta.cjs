@@ -14,7 +14,7 @@ const fs = require("node:fs");
     await page.locator("#sound").click();
     await page.locator("#breaker").click();
     await page.waitForTimeout(2600);
-    assert.equal(await page.locator(".neon-cta-btn").count(), 4);
+    assert.equal(await page.locator(".neon-cta-btn").count(), 8);
     assert.equal(await page.locator(".placard-actions").count(), 0);
     const switchStyle=await page.locator('.switch-stage').evaluate(el=>{const s=getComputedStyle(el);return{width:s.width,height:s.height,mask:s.maskImage}});
     assert.deepEqual(switchStyle,{width:'140px',height:'170px',mask:'none'});
@@ -23,7 +23,7 @@ const fs = require("node:fs");
     await page.evaluate(()=>window.scrollTo({top:100,behavior:'instant'}));
     await page.waitForTimeout(350);
     assert.equal(await page.locator('.scroll-cue').evaluate(el=>getComputedStyle(el).opacity),'0');
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 8; n++) {
       const card = page.locator(`#etude-${n} .museum-placard`);
       await card.evaluate((el) =>
         el.scrollIntoView({ block: "center", behavior: "instant" }),
@@ -127,7 +127,7 @@ const fs = require("node:fs");
     ])
       assert(!fs.readFileSync(file, "utf8").includes("—"), file);
     console.log(
-      "PASS: four raster CTA triplets, scroll on/off, hover full, frame note, order/Escape, 40px segments, 320–430px, reduced motion, no em dashes",
+      "PASS: raster CTAs, scroll on/off, hover full, frame note, order/Escape, 40px segments, 320–430px, reduced motion, no em dashes",
     );
   } finally {
     await browser.close();

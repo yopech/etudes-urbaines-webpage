@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { works, dimensions, orderText } = require('../catalog.js');
 
-test('collection contains exactly the four approved photographs and preserves their originals', () => {
-  assert.deepEqual(works.map((w) => w.id), ['rescuer-03', 'tbilisi', 'city', 'kosmaj']);
+test('collection contains the original works and four Norilsk photographs', () => {
+  assert.deepEqual(works.map((w) => w.id), ['rescuer-03', 'tbilisi', 'city', 'kosmaj', 'norilsk-snow', 'norilsk-pipes', 'norilsk-night', 'norilsk-water']);
   for (const work of works) assert.ok(fs.existsSync(path.join(__dirname, '..', work.source)));
 });
 test('3:2 photograph fits the landscape sheet without a material border', () => {
@@ -23,7 +23,7 @@ test('4:3 photograph is preserved with borders, not cropped to the sheet', () =>
   assert.ok(Math.abs(portrait.margin - 3.3333) < 0.01);
   assert.equal(portrait.marginAxis, 'сверху и снизу');
 });
-test('all eight variants retain aspect ratio and fit the paper', () => {
+test('all print variants retain aspect ratio and fit the paper', () => {
   for (const work of works) for (const size of ['small', 'large']) {
     const d = dimensions(work, size);
     assert.ok(d.imageWidth <= d.sheetWidth + 1e-9);
