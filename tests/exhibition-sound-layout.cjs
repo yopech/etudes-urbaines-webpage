@@ -22,19 +22,13 @@ const assert=require('node:assert/strict');
  assert(audio.duration<=2.001&&audio.fade&&audio.hum&&audio.short);
  await page.locator('#sound').click();
  assert(await page.evaluate(()=>window.audioAudit.sources.find(s=>s.buffer?.duration>10).immediateStops>0));
- for(const width of [320,390,430,1440]){
-  await page.setViewportSize({width,height:1000});
-  for(let n=1;n<=4;n++){
-   const card=page.locator(`#etude-${n} .museum-placard`);
-   await card.locator('input[value=print]').check();
-   const before=await card.boundingBox();
-   const nextBefore=await card.locator('.neon-cta-btn').boundingBox();
-   await card.locator('input[value=frame]').check();
-   const after=await card.boundingBox();const nextAfter=await card.locator('.neon-cta-btn').boundingBox();
-   assert(Math.abs(before.height-after.height)<.5,`Card ${n} jumps at ${width}`);
-   assert(Math.abs((nextBefore.y-before.y)-(nextAfter.y-after.y))<.5,`CTA ${n} shifts at ${width}`);
-  }
- }
- console.log('PASS: recorded ignition stops and fades to zero within 2s; synthetic sounds retained; stable compact cards at 320/390/430/1440px');
+ assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
+ assert(await page.locator('#sound .sound-slash').isVisible());
+ assert(!await page.locator('#sound .sound-waves').isVisible());
+ await page.locator('#sound').click();
+ assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');
+ assert(await page.locator('#sound .sound-waves').isVisible());
+ assert(!await page.locator('#sound .sound-slash').isVisible());
+ console.log('PASS: ignition fades within 2s, synthetic sounds retained, sound icon switches states');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

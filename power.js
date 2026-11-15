@@ -180,7 +180,6 @@
     const token = ++version;
     stopAudio();
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
-    soundButton.textContent = soundEnabled ? "Звук: вкл." : "Звук: выкл.";
     if (active && soundEnabled) void audio(true, false, token);
   });
   document.addEventListener("visibilitychange", () => {

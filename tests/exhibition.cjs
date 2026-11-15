@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const AxeBuilder = require('@axe-core/playwright').default;
+const { works } = require('../catalog.js');
 const url = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
 const output = path.resolve(__dirname, '../test-results');
 (async () => {
@@ -37,14 +38,11 @@ const output = path.resolve(__dirname, '../test-results');
       const section = page.locator(`#etude-${i}`);
       await section.scrollIntoViewIfNeeded();
       await page.waitForTimeout(250);
-      if (i !== 5) {
-        const lamp = await section.locator('.spotlight').boundingBox();
-        assert(lamp.width >= 200 && lamp.width <= 310);
-      }
+      assert.equal(await section.locator('.spotlight').count(), 0);
       await page.screenshot({ path: path.join(output, `exhibition-${engine}-work-${i}.png`) });
       assert(await section.locator('.photo-window img').evaluate(el => el.complete && el.naturalWidth > 0));
-      const mask = await page.locator('.concrete-wall').evaluate(el => getComputedStyle(el).maskImage);
-      if (i !== 5) assert(mask.includes('radial-gradient'));
+      const reflection = await section.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+      assert(reflection.includes('radial-gradient'));
     }
     await page.locator('#etude-1 [data-inspect]').first().click();
     assert(await page.locator('#inspection').isVisible());
@@ -54,7 +52,7 @@ const output = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('#inspection').isVisible(), false);
     for (let i = 1; i <= 8; i++) {
       await page.locator(`#etude-${i} [data-order]`).click();
-      assert((await page.locator('#order-work').innerText()).includes(await page.locator(`#title-${i}`).innerText()));
+      assert((await page.locator('#order-work').innerText()).includes(works[i - 1].title));
       await page.locator('#order-size').selectOption('large');
       await page.locator('#order input[value="frame"]').check();
       const href = await page.locator('#telegram-order').getAttribute('href');
