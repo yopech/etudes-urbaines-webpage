@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const navigation = document.querySelector(".hall-navigation");
   let engine = null;
   let disposed = false;
   function destroy() {
@@ -68,6 +69,84 @@
       });
     }
   }
+
+  // Map the spaces between numbers to the spaces between their sections.
+  let gesture = null;
+  let gestureFrame = 0;
+  let suppressClick = false;
+  const canScrub = () => document.body.classList.contains("in-hall") &&
+    !document.querySelector("dialog[open]");
+
+  function scrollUnderFinger() {
+    gestureFrame = 0;
+    if (!gesture || !canScrub()) return;
+    const { position, stops } = gesture;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    let top = first.top;
+    if (position >= last.position) top = last.top;
+    else if (position > first.position) {
+      const next = stops.findIndex((stop) => stop.position >= position);
+      const from = stops[next - 1];
+      const to = stops[next];
+      const progress = (position - from.position) / (to.position - from.position);
+      top = from.top + progress * (to.top - from.top);
+    }
+    if (engine) engine.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: "instant" });
+  }
+
+  navigation?.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || gesture) return;
+    suppressClick = false;
+    if (event.pointerType === "mouse" || !canScrub()) return;
+    const scroll = window.scrollY;
+    const bounds = navigation.getBoundingClientRect();
+    const horizontal = bounds.width > bounds.height;
+    const stops = [...navigation.querySelectorAll("a[href^='#']")].map((link) => {
+      const { left, top, width, height } = link.getBoundingClientRect();
+      const section = document.querySelector(link.hash);
+      return {
+        position: horizontal ? left + width / 2 : top + height / 2,
+        top: scroll + section.getBoundingClientRect().top,
+      };
+    });
+    if (stops.length < 2) return;
+    const position = horizontal ? event.clientX : event.clientY;
+    gesture = { id: event.pointerId, horizontal, start: position, position, stops };
+    // Capture on the original link so a stationary touch still activates it.
+    (event.target.closest("a") || navigation).setPointerCapture(event.pointerId);
+  });
+
+  navigation?.addEventListener("pointermove", (event) => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const position = gesture.horizontal ? event.clientX : event.clientY;
+    if (!suppressClick && Math.abs(position - gesture.start) < 6) return;
+    suppressClick = true;
+    gesture.position = position;
+    if (!gestureFrame) gestureFrame = requestAnimationFrame(scrollUnderFinger);
+  });
+
+  function endGesture(event) {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    cancelAnimationFrame(gestureFrame);
+    gestureFrame = 0;
+    if (suppressClick && event.type === "pointerup") {
+      gesture.position = gesture.horizontal ? event.clientX : event.clientY;
+      scrollUnderFinger();
+    }
+    gesture = null;
+  }
+
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    navigation?.addEventListener(type, endGesture);
+  }
+  navigation?.addEventListener("click", (event) => {
+    if (!suppressClick || !event.detail) return;
+    suppressClick = false;
+    event.preventDefault();
+  }, { capture: true });
+
   const observer = new MutationObserver(sync);
   observer.observe(document.body, {
     attributes: true,

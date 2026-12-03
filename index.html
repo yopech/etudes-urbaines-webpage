@@ -9,66 +9,50 @@
       name="description"
       content="Фотографические этюды Игоря Печорского. Включите свет и пройдите по закрытой ночной выставке. Авторские отпечатки 5 900 ₽."
     />
-    <link rel="preload" as="image" href="neon-off.jpg" />
-    <link rel="preload" as="image" href="neon-partial.jpg" />
-    <link rel="preload" as="image" href="neon-on.jpg" />
+    <link rel="preload" as="image" href="assets/neon-mobile/neon-mobile-off.png" media="(max-width: 700px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="neon-off.jpg" media="(width > 700px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="neon-partial.jpg" media="(width > 700px)" />
+    <link rel="preload" as="image" href="neon-on.jpg" media="(width > 700px)" />
     <link
       rel="stylesheet"
       href="assets/vendor/locomotive-scroll.css?v=20261116-placards"
     />
     <link rel="stylesheet" href="neon.css?v=20261116-placards" />
-    <link rel="stylesheet" href="exhibition.css?v=20261116-placards" />
+    <link rel="stylesheet" href="exhibition.css?v=20261203-city-pair" />
     <script
       defer
       src="assets/vendor/locomotive-scroll.js?v=20261116-placards"
     ></script>
-    <script defer src="scroll.js?v=20261116-placards"></script>
-    <script defer src="catalog.js?v=20261116-placards"></script>
+    <script defer src="scroll.js?v=20261116-mobile-bar"></script>
+    <script defer src="catalog.js?v=20261203-city-pair"></script>
     <script defer src="power.js?v=20261116-placards"></script>
-    <script defer src="exhibition.js?v=20261116-placards"></script>
+    <script defer src="exhibition.js?v=20261203-city-pair"></script>
   </head>
   <body>
-    <div class="concrete-wall" aria-hidden="true"></div>
-    <div class="neon-trail" aria-hidden="true"></div>
     <main>
       <section class="hero" aria-labelledby="exhibition-title">
         <h1 class="sr-only" id="exhibition-title">
           Études Urbaines – закрытая ночная фотовыставка Игоря Печорского
         </h1>
-        <div class="room-reflex" aria-hidden="true"></div>
         <div class="neon-mount">
-          <div class="neon-aura" aria-hidden="true"></div>
           <div
             class="neon-stage"
             id="neon-stage"
             role="img"
             aria-label="Неоновая вывеска Études Urbaines"
           >
-            <img
-              class="neon-off"
-              src="neon-off.jpg"
-              alt=""
-              width="1983"
-              height="793"
-              fetchpriority="high"
-              draggable="false"
-            />
-            <img
-              class="neon-partial"
-              src="neon-partial.jpg"
-              alt=""
-              width="1983"
-              height="793"
-              draggable="false"
-            />
-            <img
-              class="neon-on"
-              src="neon-on.jpg"
-              alt=""
-              width="1983"
-              height="793"
-              draggable="false"
-            />
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-off.png" />
+              <img class="neon-off" src="neon-off.jpg" alt="" width="1983" height="793" fetchpriority="high" draggable="false" />
+            </picture>
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-partial.png" />
+              <img class="neon-partial" src="neon-partial.jpg" alt="" width="1983" height="793" draggable="false" />
+            </picture>
+            <picture>
+              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-on.png" />
+              <img class="neon-on" src="neon-on.jpg" alt="" width="1983" height="793" draggable="false" />
+            </picture>
           </div>
         </div>
         <div class="switch-wrap">
@@ -128,7 +112,7 @@
       </section>
       <div id="exhibition" inert aria-hidden="true">
         <section
-          class="exhibit-section landscape norilsk lead-exhibit"
+          class="exhibit-section landscape graphite lead-exhibit"
           id="etude-5"
           data-work="5"
           aria-labelledby="title-5"
@@ -178,7 +162,7 @@
           </div>
         </section>
         <section
-          class="exhibit-section landscape norilsk label-left"
+          class="exhibit-section landscape graphite label-left"
           id="etude-6"
           data-work="6"
           aria-labelledby="title-6"
@@ -228,7 +212,7 @@
           </div>
         </section>
         <section
-          class="exhibit-section landscape norilsk"
+          class="exhibit-section landscape graphite"
           id="etude-7"
           data-work="7"
           aria-labelledby="title-7"
@@ -278,7 +262,7 @@
           </div>
         </section>
         <section
-          class="exhibit-section landscape norilsk label-left"
+          class="exhibit-section landscape graphite label-left"
           id="etude-8"
           data-work="8"
           aria-labelledby="title-8"
@@ -430,7 +414,7 @@
         </section>
 
         <section
-          class="exhibit-section portrait steel"
+          class="exhibit-section portrait graphite"
           id="etude-3"
           data-work="3"
           aria-labelledby="title-3"
@@ -439,12 +423,12 @@
             <button
               class="framed-artwork"
               data-inspect="3"
-              style="--top: 23.4%; --left: 29%; --width: 42%; --height: 48.8%"
+              style="--top: 6%; --left: 7%; --width: 86%; --height: 88.1%; --art-ratio: 0.76831"
               aria-label="Рассмотреть фотографию «Сити в тумане»"
             >
               <img
                 class="frame-image"
-                src="frame-3.png"
+                src="frame-norilsk-3x4.png"
                 alt=""
                 width="1086"
                 height="1448"
@@ -463,7 +447,6 @@
                   alt="Башни Москва-Сити растворяются в тумане над эстакадой с синей подсветкой"
                   loading="lazy" /><span class="glass" aria-hidden="true"></span
               ></span>
-              <span class="metal-sheen" aria-hidden="true"></span>
             </button>
             <article class="museum-placard">
               <p class="placard-author">Игорь Печорский</p>
@@ -474,6 +457,57 @@
                 class="placard-order"
                 data-order="3"
                 aria-label="Приобрести отпечаток «Сити в тумане»"
+              >
+                Приобрести отпечаток
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section
+          class="exhibit-section landscape graphite label-left"
+          id="etude-9"
+          data-work="9"
+          aria-labelledby="title-9"
+        >
+          <div class="exhibit-layout">
+            <button
+              class="framed-artwork"
+              data-inspect="9"
+              style="--top: 7.4%; --left: 5.25%; --width: 89.5%; --height: 85.3%; --art-ratio: 1.4298323498521504"
+              aria-label="Рассмотреть фотографию «Под башнями»"
+            >
+              <img
+                class="frame-image"
+                src="frame-norilsk-3x2.png"
+                alt=""
+                width="1536"
+                height="1024"
+                loading="lazy"
+              />
+              <span class="photo-window"
+                ><img
+                  src="assets/web/under-the-towers-1280.jpg"
+                  srcset="
+                    assets/web/under-the-towers-800.jpg   800w,
+                    assets/web/under-the-towers-1280.jpg 1280w,
+                    assets/web/under-the-towers-2000.jpg 2000w
+                  "
+                  sizes="(max-width:700px) 88vw, 65vw"
+                  decoding="async"
+                  alt="Поезд на освещённом мосту на фоне башен Москва-Сити"
+                  loading="lazy" /><span class="glass" aria-hidden="true"></span
+              ></span>
+            </button>
+            <article class="museum-placard">
+              <p class="placard-author">Игорь Печорский</p>
+              <h2 class="placard-title" id="title-9">Под башнями</h2>
+              <p class="placard-medium">Fujicolor DPII Silk, 60 × 40 см</p>
+              <button
+                type="button"
+                class="placard-order"
+                data-order="9"
+                aria-label="Приобрести отпечаток «Под башнями»"
               >
                 Приобрести отпечаток
               </button>
@@ -602,7 +636,8 @@
       <a href="#etude-1" aria-label="Спасатель 03">05</a>
       <a href="#etude-2" aria-label="Тбилиси">06</a>
       <a href="#etude-3" aria-label="Сити в тумане">07</a>
-      <a href="#etude-4" aria-label="Космай">08</a>
+      <a href="#etude-9" aria-label="Под башнями">08</a>
+      <a href="#etude-4" aria-label="Космай">09</a>
     </nav>
     <button
       class="sound"
@@ -789,7 +824,9 @@
         <img src="photo-1.jpg" alt="Спасатель 03, Барселона" /><img
           src="photo-2.jpg"
           alt="Тбилиси"
-        /><img src="photo-3.jpg" alt="Сити в тумане, Москва" /><img
+        /><img src="photo-3.jpg" alt="Сити в тумане, Москва" />
+        <img src="assets/web/under-the-towers-1280.jpg" alt="Под башнями, Москва" loading="lazy" />
+        <img
           src="photo-4.jpg"
           alt="Космай, Сербия"
         /><a href="https://t.me/yopech"

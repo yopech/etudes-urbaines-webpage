@@ -22,7 +22,11 @@
     {"id": "norilsk-snow", "title": "Розовый снег", "location": "Норильск", "width": 3200, "height": 2400, "source": "assets/web/norilsk-snow-3200.jpg", "alt": "Силуэт человека под трубами, розовый снег и освещённые заводские трубы", "description": "Силуэт человека под трубами, розовый снег и освещённые заводские трубы."},
     {"id": "norilsk-pipes", "title": "Теплотрассы", "location": "Норильск", "width": 3200, "height": 2133, "source": "assets/web/norilsk-pipes-3200.jpg", "alt": "Заснеженные теплотрассы, пар и огни промышленного Норильска", "description": "Заснеженные теплотрассы, пар и огни промышленного Норильска."},
     {"id": "norilsk-night", "title": "Ночной завод", "location": "Норильск", "width": 3200, "height": 2133, "source": "assets/web/norilsk-night-3200.jpg", "alt": "Освещённые трубы завода над тёмным зданием в клубах пара", "description": "Освещённые трубы завода над тёмным зданием в клубах пара."},
-    {"id": "norilsk-water", "title": "Отражения", "location": "Норильск", "width": 3200, "height": 2400, "source": "assets/web/norilsk-water-3200.jpg", "alt": "Красно-синий фасад и заводские трубы отражаются в ночной воде", "description": "Красно-синий фасад и заводские трубы отражаются в ночной воде."}
+    {"id": "norilsk-water", "title": "Отражения", "location": "Норильск", "width": 3200, "height": 2400, "source": "assets/web/norilsk-water-3200.jpg", "alt": "Красно-синий фасад и заводские трубы отражаются в ночной воде", "description": "Красно-синий фасад и заводские трубы отражаются в ночной воде."},
+    { id: 'under-the-towers', title: 'Под башнями', location: 'Москва', width: 3200, height: 2133,
+      source: 'assets/web/under-the-towers-3200.jpg',
+      alt: 'Поезд на освещённом мосту на фоне башен Москва-Сити',
+      description: 'Фары поезда освещают рельсы, жёлтый свет ложится на опоры моста, за ними светятся окна небоскрёбов.' }
   ];
   const sizes = { small: { short: 40, long: 60, price: 5900 }, large: { short: 60, long: 90, price: 9900 } };
   function dimensions(work, key) {

@@ -10,7 +10,6 @@
   --accent: #b9e0e4;
   --sans: "Tilda Sans VF", sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --wall-mask: radial-gradient(transparent, transparent);
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
 }
@@ -127,38 +126,19 @@ img {
   flex: 0 0 20px;
   vertical-align: middle;
 }
-.concrete-wall {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: url("concrete-tile.jpg") repeat;
-  background-size: 520px 520px;
-  opacity: 0;
-  filter: brightness(0.66);
-  -webkit-mask-image: var(--wall-mask);
-  mask-image: var(--wall-mask);
-  transition: opacity 1.8s;
-}
-.exhibition-open .concrete-wall {
-  opacity: 1;
-}
 main {
   position: relative;
   z-index: 1;
   overflow: clip;
 }
 .hero {
-  background: transparent;
+  background: #000;
   gap: 14px;
   padding: 54px 0 72px;
   margin-bottom: 0;
   min-height: 100vh;
   min-height: 100svh;
   overflow: visible;
-}
-.room-reflex {
-  display: none;
 }
 .neon-mount {
   position: relative;
@@ -195,25 +175,6 @@ main {
 }
 .neon-off {
   filter: contrast(1.22) brightness(0.82);
-}
-.neon-aura {
-  position: absolute;
-  inset: -40%;
-  z-index: -1;
-  filter: blur(95px);
-  opacity: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      circle at 32% 50%,
-      rgba(0, 160, 255, 0.55),
-      transparent 60%
-    ),
-    radial-gradient(circle at 68% 50%, rgba(255, 25, 50, 0.6), transparent 65%);
-  transition: opacity 1.8s;
-}
-.room-lit .neon-aura {
-  opacity: 0.45;
 }
 .switch-wrap {
   display: grid;
@@ -304,24 +265,6 @@ main {
   pointer-events: none;
   transition: opacity 0.25s ease;
 }
-.neon-trail {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 170vh;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 42% 42% at 30% 35%, #00779e14, transparent 100%),
-    radial-gradient(ellipse 48% 46% at 70% 35%, #b1172619, transparent 100%);
-  mix-blend-mode: screen;
-  transition: opacity 2.4s;
-}
-.exhibition-open .neon-trail {
-  opacity: 1;
-}
 #exhibition {
   visibility: hidden;
 }
@@ -355,6 +298,7 @@ main {
 #etude-1 { --reflection: #a6622870; --reflection-secondary: #9c43374d; }
 #etude-2 { --reflection: #276b966b; --reflection-secondary: #498c8f50; }
 #etude-3 { --reflection: #2b467080; --reflection-secondary: #51598058; }
+#etude-9 { --reflection: #19585370; --reflection-secondary: #9c752f48; }
 #etude-4 { --reflection: #68646558; --reflection-secondary: #5f514747; }
 .exhibit-section::before,
 .exhibit-section::after {
@@ -412,32 +356,38 @@ main {
   filter: drop-shadow(0 22px 36px #0008);
   justify-self: center;
 }
-.norilsk .framed-artwork {
+.graphite .framed-artwork {
   aspect-ratio: var(--art-ratio);
   width: 100%;
 }
-.norilsk .frame-image {
+.graphite .frame-image {
   /* Keep only the narrow recessed metal lip of the raster frame. */
   clip-path: inset(6% 5.2%);
   filter: brightness(0.35) contrast(1.08);
   z-index: 2;
 }
-.norilsk .frame-image[src*="3x2"] {
+.graphite .frame-image[src*="3x2"] {
   clip-path: inset(6.4% 4.5%);
 }
-.norilsk .photo-window > img {
+.portrait.graphite .frame-image {
+  clip-path: inset(5.2% 6%);
+}
+.graphite .photo-window > img {
   object-fit: contain;
 }
-.norilsk .framed-artwork:hover .photo-window > img {
+.graphite .framed-artwork:hover .photo-window > img {
   transform: none;
 }
-.norilsk .glass {
+.graphite .glass {
   background: none;
   box-shadow: inset 0 2px 5px #0009;
 }
 .portrait .framed-artwork {
   aspect-ratio: 3/4;
   width: min(84vw, 620px);
+}
+.portrait.graphite .framed-artwork {
+  aspect-ratio: var(--art-ratio);
 }
 .forged .framed-artwork {
   width: min(84vw, 560px);
@@ -518,31 +468,6 @@ main {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-.metal-sheen {
-  position: absolute;
-  inset: 7.2% 4.2% 9.5%;
-  pointer-events: none;
-  background: linear-gradient(
-    118deg,
-    transparent 25%,
-    #fff5 46%,
-    transparent 64%
-  );
-  background-size: 220% 100%;
-  background-position: 30% 0;
-  mix-blend-mode: overlay;
-  opacity: 0.24;
-  -webkit-mask: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-size:
-    100% 100%,
-    46% 59%;
-  -webkit-mask-position:
-    center,
-    center 47%;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
 .museum-placard {
   display: grid;
   justify-items: center;
@@ -592,6 +517,9 @@ h3 {
   visibility: hidden;
   transition: opacity 0.6s;
   color: #85858a;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .in-hall .hall-navigation {
   opacity: 1;
@@ -606,7 +534,10 @@ h3 {
   font-size: 12px;
 }
 .hall-navigation a[aria-current="true"] {
-  color: var(--accent);
+  color: var(--ink);
+}
+.hall-navigation a:focus-visible {
+  outline-color: var(--ink);
 }
 .sound {
   position: fixed;
@@ -928,9 +859,46 @@ select {
   }
 }
 @media (max-width: 700px) {
+  :root {
+    --hall-bar-height: 44px;
+    scrollbar-gutter: auto;
+  }
   .hero {
-    padding: 64px 0 88px;
-    gap: 22px;
+    --mobile-switch-height: clamp(86px, 17svh, 148px);
+    padding: clamp(14px, 4svh, 44px) 0 clamp(54px, 8svh, 78px);
+    gap: 10px;
+  }
+  .neon-mount {
+    width: min(82%, 430px, max(100px, calc(100svh - var(--mobile-switch-height) - 142px)));
+  }
+  .neon-stage {
+    aspect-ratio: 1;
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .neon-stage img {
+    /* All three PNGs have the same transparent padding and use the same scale. */
+    width: 114%;
+    height: 114%;
+    max-width: none;
+    inset: -7%;
+    object-fit: contain;
+  }
+  .neon-stage .neon-off {
+    filter: none;
+  }
+  .neon-stage.is-active .neon-off {
+    animation: clear-mobile-neon-underlay var(--ignition) steps(1, end) both;
+  }
+  .neon-stage.is-active .neon-partial {
+    animation:
+      strike-partial var(--ignition) linear both,
+      clear-mobile-neon-underlay var(--ignition) steps(1, end) both;
+  }
+  .switch-stage {
+    width: calc(var(--mobile-switch-height) * 0.85);
+    height: var(--mobile-switch-height);
   }
   .switch-wrap {
     gap: 8px;
@@ -947,7 +915,7 @@ select {
   .exhibit-layout,
   .label-left .exhibit-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--art-label-gap, 12px);
     width: 100%;
   }
   .label-left .framed-artwork,
@@ -955,12 +923,88 @@ select {
     grid-column: 1;
     grid-row: auto;
   }
+  .exhibit-section.landscape,
+  .exhibit-section.landscape.label-left {
+    --art-label-gap: 24px;
+    padding-inline: 0;
+  }
+  .landscape .framed-artwork {
+    /* The PNG includes padding around the frame. Fit its visible bounds to the screen. */
+    --frame-x: 0.066;
+    --frame-top: 0.074;
+    --frame-bottom: 0.082;
+    --frame-w: calc(1 - 2 * var(--frame-x));
+    --frame-h: calc(1 - var(--frame-top) - var(--frame-bottom));
+    width: 100%;
+    aspect-ratio: calc(var(--art-ratio, 1.333333) * var(--frame-w) / var(--frame-h));
+    overflow: clip;
+  }
+  #etude-2 .framed-artwork {
+    --frame-x: 0.041;
+    --frame-top: 0.052;
+    --frame-bottom: 0.068;
+  }
+  .landscape.graphite .framed-artwork {
+    --frame-x: 0.052;
+    --frame-top: 0.06;
+    --frame-bottom: 0.06;
+  }
+  .landscape.graphite .framed-artwork:has(.frame-image[src*="3x2"]) {
+    --frame-x: 0.045;
+    --frame-top: 0.064;
+    --frame-bottom: 0.064;
+  }
+  .landscape .frame-image {
+    inset: auto;
+    left: calc(-100% * var(--frame-x) / var(--frame-w));
+    top: calc(-100% * var(--frame-top) / var(--frame-h));
+    width: calc(100% / var(--frame-w));
+    height: calc(100% / var(--frame-h));
+    max-width: none;
+    clip-path: none;
+  }
+  .landscape.graphite .frame-image,
+  .landscape.graphite .frame-image[src*="3x2"] {
+    clip-path: none;
+  }
+  .landscape .photo-window {
+    left: calc((var(--left) - 100% * var(--frame-x)) / var(--frame-w));
+    top: calc((var(--top) - 100% * var(--frame-top)) / var(--frame-h));
+    width: calc(var(--width) / var(--frame-w));
+    height: calc(var(--height) / var(--frame-h));
+  }
+  .landscape .framed-artwork:focus-visible {
+    outline-offset: -3px;
+  }
   .museum-placard {
     padding: 0 12px;
     gap: 6px;
   }
   .hall-navigation {
-    display: none;
+    inset: auto 0 0;
+    transform: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: #0b0b0def;
+    border-top: 1px solid #ffffff24;
+    color: #a1a1a6;
+  }
+  .hall-navigation a {
+    min-width: 0;
+    min-height: var(--hall-bar-height);
+    font-size: 12px;
+  }
+  .hall-navigation a[aria-current="true"] {
+    box-shadow: inset 0 1px currentColor;
+  }
+  .hall-navigation a:focus-visible {
+    outline-offset: -3px;
+  }
+  .in-hall .sound {
+    bottom: calc(var(--hall-bar-height) + 8px + env(safe-area-inset-bottom, 0px));
   }
   .exhibition-footer {
     padding: 24px 24px calc(96px + env(safe-area-inset-bottom, 0px));
@@ -1005,6 +1049,11 @@ select {
     font-size: 38px;
   }
 }
+/* At the final strike, the full PNG already contains the ring and the glass. */
+@keyframes clear-mobile-neon-underlay {
+  from { visibility: visible; }
+  70%, to { visibility: hidden; }
+}
 @media (max-height: 560px) and (min-width: 701px) {
   .hero {
     padding: 28px 0 48px;
@@ -1043,6 +1092,12 @@ select {
     transform: none;
   }
 }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .neon-stage.is-active .neon-off,
+  .neon-stage.is-active .neon-partial {
+    visibility: hidden;
+  }
+}
 
 /* The opening work uses the full gallery width, with its label below. */
 .exhibit-section.lead-exhibit {
@@ -1056,14 +1111,14 @@ select {
 .lead-exhibit .exhibit-layout {
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(8px, 1.8vw, 28px);
+  gap: var(--art-label-gap, clamp(8px, 1.8vw, 28px));
 }
 .lead-exhibit .framed-artwork {
   width: 100%;
 }
 @media (max-width: 700px) {
   .exhibit-section.lead-exhibit {
-    padding: 12px 2vw 76px;
+    padding: 12px 0 76px;
     --picture-y: 38%;
     --label-y: 66%;
   }

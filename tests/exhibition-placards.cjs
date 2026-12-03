@@ -12,7 +12,7 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
     const reflections = new Set(await page.locator('.exhibit-section').evaluateAll(
       sections => sections.map(section => getComputedStyle(section, '::before').backgroundImage),
     ));
-    assert.equal(reflections.size, 8);
+    assert.equal(reflections.size, 9);
     assert.equal(await page.locator('.spotlight, .warm-pool, .edition-choice, [data-price]').count(), 0);
 
     for (const width of [1440, 390, 320]) {
@@ -27,11 +27,15 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
           transparent: style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backdropFilter === 'none',
           font: style.fontFamily, titleWeight: title.fontWeight, authorWeight: author.fontWeight,
           below: rect.top >= art.bottom,
+          labelGap: rect.top - art.bottom,
           wide: art.width >= innerWidth * 0.9,
+          edgeToEdge: Math.abs(art.left) <= 1 && Math.abs(art.right - innerWidth) <= 1,
+          landscape: label.closest('.exhibit-section').classList.contains('landscape'),
         };
       }));
       assert(result.every(r => r.transparent && r.font.includes('Tilda Sans VF') && r.titleWeight === '400' && r.authorWeight === '300'));
       assert(result[0].wide && result[0].below);
+      if (width <= 700) assert(result.filter(r => r.landscape).every(r => r.edgeToEdge && Math.abs(r.labelGap - 24) < 1));
       assert(result.slice(1).every(r => r.below === (width <= 700)));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
@@ -57,7 +61,7 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
     await page.evaluate(() => document.fonts.ready);
     await moveTo('#etude-5 .exhibit-layout');
     await page.screenshot({ path: 'test-results/placards-mobile.png' });
-    console.log('PASS: transparent labels, eight reflections, Tilda Sans, full-width lead, scroll lighting and reduced motion');
+    console.log('PASS: transparent labels, nine reflections, Tilda Sans, full-width lead, scroll lighting and reduced motion');
   } finally {
     await browser.close();
   }

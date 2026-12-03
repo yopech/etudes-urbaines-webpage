@@ -14,9 +14,10 @@
       artwork: section.querySelector(".framed-artwork"),
     };
   });
-  const wall = document.querySelector(".concrete-wall");
   const hero = document.querySelector(".hero");
-  const navigation = [...document.querySelectorAll(".hall-navigation a")];
+  const footer = document.querySelector(".exhibition-footer");
+  const hallNavigation = document.querySelector(".hall-navigation");
+  const navigation = [...hallNavigation.querySelectorAll("a")];
   const cue = document.querySelector(".scroll-cue");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let open = false;
@@ -43,14 +44,12 @@
     if (!open) return;
     const scroll = window.scrollY;
     const viewportCenter = scroll + innerHeight / 2;
-    const heroRect = hero.getBoundingClientRect();
-    const heroLightCenter = heroRect.top + heroRect.height * 0.44;
-    wall.style.setProperty(
-      "--wall-mask",
-      heroRect.bottom > -innerHeight * 0.5
-        ? `radial-gradient(ellipse ${innerWidth * 0.52}px ${innerHeight * 0.7}px at 50% ${heroLightCenter}px, #000b, #0004 40%, transparent 90%)`
-        : "linear-gradient(transparent, transparent)",
-    );
+    const navigationBounds = hallNavigation.getBoundingClientRect();
+    const footerBoundary = navigationBounds.width > navigationBounds.height
+      ? innerHeight * 0.62
+      : navigationBounds.bottom;
+    const inHall = scroll > hero.offsetHeight * 0.72 &&
+      footer.getBoundingClientRect().top > footerBoundary;
 
     let closest = -1;
     let distance = Infinity;
@@ -70,11 +69,11 @@
         : 1 - 0.64 * progress * progress * (3 - 2 * progress);
       works[index].artwork.style.setProperty("--art-light", brightness.toFixed(3));
     });
-    body.classList.toggle("in-hall", scroll > hero.offsetHeight * 0.72);
+    body.classList.toggle("in-hall", inHall);
     cue.classList.toggle("is-scrolled", scroll > 80);
     cue.tabIndex = scroll > 80 ? -1 : 0;
     navigation.forEach((link, index) => {
-      link.setAttribute("aria-current", String(index === closest));
+      link.setAttribute("aria-current", String(inHall && index === closest));
     });
   }
   window.addEventListener("exhibitionpower", (event) => {
@@ -155,7 +154,7 @@
     });
   }
   window.addEventListener("popstate", () => {
-    const route = location.hash.match(/^#(view|order)\/([1-8])$/);
+    const route = location.hash.match(/^#(view|order)\/([1-9])$/);
     if (route) {
       modalHistory = true;
       restoringHistory = true;
@@ -239,7 +238,7 @@
       `Лист ${dimensions} см, изображение ≈ ${imageDimensions} см, без обрезки. Отпечаток ${price} ₽. ${framed ? "Рама и сборка рассчитываются отдельно." : "Защитная упаковка и тубус включены."} Доставка отдельно. Срок подтвердит автор.`;
     const frameInfo = document.querySelector("#order-frame-note");
     frameInfo.hidden = !framed;
-    frameInfo.textContent = `${(["Тёплое дерево", "Морёный дуб", "Шлифованная сталь", "Кованая сталь"][currentWork.id - 1] || "Графитовый алюминий")} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
+    frameInfo.textContent = `${(["Тёплое дерево", "Морёный дуб", "Графитовый алюминий", "Кованая сталь"][currentWork.id - 1] || "Графитовый алюминий")} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
     orderMessage = `Здравствуйте, Игорь! Хочу заказать «${currentWork.title}» (${currentWork.place}).\nЛист: ${dimensions} см, с сохранением пропорций оригинала.\nFujicolor Crystal Archive DPII Silk.\nКомплектация: ${framed ? "в кастомной раме, прошу рассчитать оформление и сборку" : "только отпечаток, без рамы и паспарту, доставка в тубусе"}.\nЦена отпечатка: ${price} ₽.\nПодскажите итоговую стоимость, срок и доставку.`;
     document.querySelector("#telegram-order").href =
       `https://t.me/yopech?text=${encodeURIComponent(orderMessage)}`;
@@ -293,7 +292,7 @@
     }
   });
   const directRoute = location.hash.match(
-    /^#(?:etude-([1-8])|(view|order)\/([1-8]))$/,
+    /^#(?:etude-([1-9])|(view|order)\/([1-9]))$/,
   );
   if (directRoute) {
     const openRoute = () => {
