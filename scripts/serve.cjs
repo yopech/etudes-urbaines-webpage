@@ -29,6 +29,7 @@ const server = http.createServer((req, res) => {
   const allowed =
     [
       "index.html",
+      "norilsk.html",
       "neon-hero.html",
       "catalog.js",
       "script.js",

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000" />
+    <meta name="description" content="Четыре фотографии Игоря Печорского. Медный завод, Норильск, ноябрь 2026 года." />
+    <title>Ночной Норильск — Игорь Печорский</title>
+    <style>
+      @font-face {
+        font-family: "Tilda Sans VF";
+        src: url("assets/fonts/tilda-sans-vf.ttf") format("truetype");
+        font-weight: 300 400;
+        font-display: swap;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: #f5f5f7;
+        background: #000;
+        color-scheme: dark;
+        font: 400 16px/1.5 "Tilda Sans VF", sans-serif;
+      }
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin-inline: auto;
+      }
+      header { margin-block: clamp(32px, 7vw, 88px) clamp(24px, 4vw, 48px); }
+      h1 { margin: 0; font-size: clamp(38px, 7vw, 82px); font-weight: 400; line-height: 1.05; }
+      header p { margin: 12px 0 0; color: #c2c0c6; font-weight: 300; }
+      figure { margin: 0; }
+      img { display: block; width: 100%; height: auto; }
+      figcaption { margin-top: 12px; color: #d3d1d6; }
+      .studies {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: clamp(20px, 3vw, 36px);
+        margin-top: clamp(32px, 6vw, 72px);
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        margin-block: clamp(40px, 6vw, 72px) 48px;
+        border-top: 1px solid #ffffff2b;
+        padding-top: 20px;
+      }
+      a { color: inherit; text-underline-offset: 0.22em; }
+      a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+      @media (max-width: 700px) { .studies { grid-template-columns: 1fr; gap: 32px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Ночной Норильск</h1>
+        <p>Игорь Печорский. Медный завод, ноябрь 2026</p>
+      </header>
+
+      <figure>
+        <img src="assets/web/norilsk-snow-1280.jpg"
+          srcset="assets/web/norilsk-snow-800.jpg 800w, assets/web/norilsk-snow-1280.jpg 1280w, assets/web/norilsk-snow-2000.jpg 2000w"
+          sizes="(max-width: 1152px) calc(100vw - 32px), 1120px" width="3200" height="2400" fetchpriority="high"
+          alt="Силуэт человека под эстакадой на фоне розового снега и освещённых труб" />
+        <figcaption>Розовый снег</figcaption>
+      </figure>
+
+      <div class="studies">
+        <figure>
+          <img src="assets/web/norilsk-pipes-1280.jpg"
+            srcset="assets/web/norilsk-pipes-800.jpg 800w, assets/web/norilsk-pipes-1280.jpg 1280w"
+            sizes="(max-width: 700px) calc(100vw - 32px), 360px" width="3200" height="2133" loading="lazy"
+            alt="Заснеженные теплотрассы, клубы пара и огни промышленного Норильска" />
+          <figcaption>Теплотрассы</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/web/norilsk-night-1280.jpg"
+            srcset="assets/web/norilsk-night-800.jpg 800w, assets/web/norilsk-night-1280.jpg 1280w"
+            sizes="(max-width: 700px) calc(100vw - 32px), 360px" width="3200" height="2133" loading="lazy"
+            alt="Освещённые трубы Медного завода над тёмным зданием в клубах пара" />
+          <figcaption>Ночной завод</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/web/norilsk-water-1280.jpg"
+            srcset="assets/web/norilsk-water-800.jpg 800w, assets/web/norilsk-water-1280.jpg 1280w"
+            sizes="(max-width: 700px) calc(100vw - 32px), 360px" width="3200" height="2400" loading="lazy"
+            alt="Свет промышленного фасада и заводских труб отражается в ночной воде" />
+          <figcaption>Отражения</figcaption>
+        </figure>
+      </div>
+
+      <footer>
+        <a href="https://t.me/yopech">Связаться с автором</a>
+        <a href="./">Вся выставка Études Urbaines</a>
+      </footer>
+    </main>
+  </body>
+</html>
