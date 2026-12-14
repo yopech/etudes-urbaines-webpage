@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const stage = document.querySelector("#neon-stage");
-  const button = document.querySelector("#breaker");
+  const button = stage;
   const caption = document.querySelector("#caption");
   const soundButton = document.querySelector("#sound");
   const status = document.querySelector("#status");
@@ -207,7 +207,7 @@
     document.querySelector("#notice").textContent = "Загружаем выставку…";
   }, 1200);
   Promise.all(
-    [...stage.querySelectorAll("img"), ...button.querySelectorAll("img")].map(
+    [...stage.querySelectorAll("img")].map(
       (image) => image.decode(),
     ),
   )

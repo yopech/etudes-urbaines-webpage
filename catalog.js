@@ -26,7 +26,10 @@
     { id: 'under-the-towers', title: 'Под башнями', location: 'Москва', width: 3200, height: 2133,
       source: 'assets/web/under-the-towers-3200.jpg',
       alt: 'Поезд на освещённом мосту на фоне башен Москва-Сити',
-      description: 'Фары поезда освещают рельсы, жёлтый свет ложится на опоры моста, за ними светятся окна небоскрёбов.' }
+      description: 'Фары поезда освещают рельсы, жёлтый свет ложится на опоры моста, за ними светятся окна небоскрёбов.' },
+    {"id": "snow-fence", "title": "Сквозь сетку", "location": "", "width": 3456, "height": 2592, "source": "assets/web/snow-fence-3200.jpg", "alt": "Фигуры на снегу за разорванной сеткой", "description": "Фигуры на снегу за разорванной сеткой."},
+    {"id": "shadows", "title": "Тени", "location": "", "width": 4080, "height": 3072, "source": "assets/web/shadows-3200.jpg", "alt": "Человек сидит у оранжевой стены, по которой движутся тени прохожих", "description": "Человек сидит у оранжевой стены, по которой движутся тени прохожих."},
+    {"id": "sculpture", "title": "В сумерках", "location": "", "width": 3087, "height": 4116, "source": "assets/web/sculpture-3200.jpg", "alt": "Скульптура головы на заснеженном берегу в синих сумерках", "description": "Скульптура головы на заснеженном берегу в синих сумерках."}
   ];
   const sizes = { small: { short: 40, long: 60, price: 5900 }, large: { short: 60, long: 90, price: 9900 } };
   function dimensions(work, key) {
@@ -48,7 +51,7 @@
   function orderText(work, key, url) {
     const d = dimensions(work, key);
     const fields = d.margin > 0.1 ? `Белые поля ${d.marginAxis}, примерно по ${formatNumber(d.margin)} см.` : 'Изображение практически на весь лист.';
-    return `Здравствуйте, Игорь! Хочу обсудить заказ фотографии «${work.title}» (${work.location}).\nЛист: ${formatDimensions(d.sheetWidth, d.sheetHeight)} см.\nИзображение: ≈ ${formatDimensions(d.imageWidth, d.imageHeight)} см. ${fields}\nFujicolor Crystal Archive DPII Silk, без рамы и паспарту.\nЦена: ${formatPrice(sizes[key].price)}. Упаковка включена, доставка отдельно.\nПодскажите итоговую стоимость, срок и условия заказа.\n${url}`;
+    return `Здравствуйте, Игорь! Хочу обсудить заказ фотографии «${work.title}»${work.location ? ` (${work.location})` : ""}.\nЛист: ${formatDimensions(d.sheetWidth, d.sheetHeight)} см.\nИзображение: ≈ ${formatDimensions(d.imageWidth, d.imageHeight)} см. ${fields}\nFujicolor Crystal Archive DPII Silk, без рамы и паспарту.\nЦена: ${formatPrice(sizes[key].price)}. Упаковка включена, доставка отдельно.\nПодскажите итоговую стоимость, срок и условия заказа.\n${url}`;
   }
   const catalog = { works, sizes, dimensions, formatNumber, formatDimensions, formatPrice, orderText };
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;

@@ -90,7 +90,7 @@
   measure();
   document.querySelector("#exit-exhibition").addEventListener("click", () => {
     globalThis.ExhibitionScroll.to(0);
-    document.querySelector("#breaker").focus({ preventScroll: true });
+    document.querySelector("#neon-stage").focus({ preventScroll: true });
   });
 
   const inspection = document.querySelector("#inspection");
@@ -154,7 +154,7 @@
     });
   }
   window.addEventListener("popstate", () => {
-    const route = location.hash.match(/^#(view|order)\/([1-9])$/);
+    const route = location.hash.match(/^#(view|order)\/(\d+)$/);
     if (route) {
       modalHistory = true;
       restoringHistory = true;
@@ -201,7 +201,7 @@
   function inspect(work, trigger) {
     currentWork = work;
     document.querySelector("#inspection-title").textContent =
-      `${work.title}, ${work.place}`;
+      [work.title, work.place].filter(Boolean).join(", ");
     loadInspectionPhoto();
     image.alt = work.artwork.querySelector(".photo-window img").alt;
     paper.classList.remove("is-zoomed");
@@ -239,14 +239,14 @@
     const frameInfo = document.querySelector("#order-frame-note");
     frameInfo.hidden = !framed;
     frameInfo.textContent = `${(["Тёплое дерево", "Морёный дуб", "Графитовый алюминий", "Кованая сталь"][currentWork.id - 1] || "Графитовый алюминий")} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
-    orderMessage = `Здравствуйте, Игорь! Хочу заказать «${currentWork.title}» (${currentWork.place}).\nЛист: ${dimensions} см, с сохранением пропорций оригинала.\nFujicolor Crystal Archive DPII Silk.\nКомплектация: ${framed ? "в кастомной раме, прошу рассчитать оформление и сборку" : "только отпечаток, без рамы и паспарту, доставка в тубусе"}.\nЦена отпечатка: ${price} ₽.\nПодскажите итоговую стоимость, срок и доставку.`;
+    orderMessage = `Здравствуйте, Игорь! Хочу заказать «${currentWork.title}»${currentWork.place ? ` (${currentWork.place})` : ""}.\nЛист: ${dimensions} см, с сохранением пропорций оригинала.\nFujicolor Crystal Archive DPII Silk.\nКомплектация: ${framed ? "в кастомной раме, прошу рассчитать оформление и сборку" : "только отпечаток, без рамы и паспарту, доставка в тубусе"}.\nЦена отпечатка: ${price} ₽.\nПодскажите итоговую стоимость, срок и доставку.`;
     document.querySelector("#telegram-order").href =
       `https://t.me/yopech?text=${encodeURIComponent(orderMessage)}`;
   }
   function requestOrder(work, trigger) {
     currentWork = work;
     document.querySelector("#order-work").textContent =
-      `«${work.title}», ${work.place}`;
+      [ `«${work.title}»`, work.place ].filter(Boolean).join(", ");
     const draft = drafts.get(work.id);
     const edition = draft?.edition || "print";
     size.value = draft?.size || "small";
@@ -292,7 +292,7 @@
     }
   });
   const directRoute = location.hash.match(
-    /^#(?:etude-([1-9])|(view|order)\/([1-9]))$/,
+    /^#(?:etude-(\d+)|(view|order)\/(\d+))$/,
   );
   if (directRoute) {
     const openRoute = () => {

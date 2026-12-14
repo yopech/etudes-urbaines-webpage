@@ -147,6 +147,11 @@ main {
   flex: 0 0 auto;
 }
 .neon-stage {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   width: 100%;
   mix-blend-mode: screen;
   -webkit-mask-image:
@@ -1123,3 +1128,8 @@ select {
     --label-y: 66%;
   }
 }
+
+.neon-stage:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+#etude-10 { --reflection: #53617b70; --reflection-secondary: #64788b40; }
+#etude-11 { --reflection: #a64e1c70; --reflection-secondary: #b25d2e40; }
+#etude-12 { --reflection: #2b3c6870; --reflection-secondary: #42578140; }
