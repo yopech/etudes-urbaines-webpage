@@ -9,7 +9,6 @@ const types = {
   ".js": "text/javascript; charset=utf-8",
   ".jpg": "image/jpeg",
   ".png": "image/png",
-  ".mp3": "audio/mpeg",
   ".svg": "image/svg+xml",
   ".otf": "font/otf",
   ".ttf": "font/ttf",
@@ -45,7 +44,6 @@ const server = http.createServer((req, res) => {
     /^(frame-[1-4]|frame-norilsk-(4x3|3x2|3x4)|spotlight|switch-(off|on)|заказать_(off|mid|full))\.png$/.test(relative) ||
     /^assets\/web\/[a-z0-9-]+\.jpg$/.test(relative) ||
     /^assets\/neon-mobile\/neon-mobile-(off|partial|on)\.png$/.test(relative) ||
-    /^assets\/audio\/power-on\.mp3$/.test(relative) ||
     /^assets\/(fonts|vendor)\/[a-z0-9.-]+\.(otf|ttf|txt|html|css|js)$/.test(
       relative,
     );

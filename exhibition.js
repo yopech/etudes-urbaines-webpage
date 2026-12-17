@@ -296,7 +296,7 @@
   );
   if (directRoute) {
     const openRoute = () => {
-      globalThis.ExhibitionPower.openSilently();
+      globalThis.ExhibitionPower.open();
       const work = works.find((item) => item.id === Number(directRoute[1] || directRoute[3]));
       requestAnimationFrame(() => {
         globalThis.ExhibitionScroll.to(work.section, { immediate: true });

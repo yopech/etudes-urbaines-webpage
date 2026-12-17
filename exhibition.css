@@ -271,7 +271,20 @@ main {
   transition: opacity 0.25s ease;
 }
 #exhibition {
+  position: relative;
+  isolation: isolate;
   visibility: hidden;
+}
+/* Keep the wall texture continuous behind the individual light pools. */
+#exhibition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("concrete-tile.jpg") repeat center top / 520px;
+  opacity: 0.075;
+  mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 180px), transparent);
 }
 .exhibition-open #exhibition {
   visibility: visible;
@@ -319,13 +332,19 @@ main {
       var(--reflection), transparent 94%),
     radial-gradient(ellipse 45% 42% at var(--label-x) var(--label-y),
       var(--reflection-secondary), transparent 95%);
-  mask-image: linear-gradient(transparent, #000 15% 83%, transparent);
+  mask-image: linear-gradient(
+    transparent, #0001 5%, #0006 11%, #000c 18%, #000 28% 72%,
+    #000c 82%, #0006 89%, #0001 95%, transparent
+  );
 }
 .exhibit-section::after {
   background: url("concrete-tile.jpg") repeat center / 520px;
   mix-blend-mode: soft-light;
   opacity: 0.48;
-  mask-image: radial-gradient(ellipse 66% 55% at 50% 50%, #000, transparent 97%);
+  mask-image: radial-gradient(
+    ellipse 72% 50% at 50% 50%,
+    #000 38%, #000c 58%, #0007 72%, #0002 88%, transparent
+  );
 }
 .exhibit-layout {
   position: relative;
@@ -377,12 +396,6 @@ main {
 .portrait.graphite .frame-image {
   clip-path: inset(5.2% 6%);
 }
-.graphite .photo-window > img {
-  object-fit: contain;
-}
-.graphite .framed-artwork:hover .photo-window > img {
-  transform: none;
-}
 .graphite .glass {
   background: none;
   box-shadow: inset 0 2px 5px #0009;
@@ -393,9 +406,6 @@ main {
 }
 .portrait.graphite .framed-artwork {
   aspect-ratio: var(--art-ratio);
-}
-.forged .framed-artwork {
-  width: min(84vw, 560px);
 }
 .frame-image {
   position: absolute;
@@ -410,8 +420,57 @@ main {
 .portrait .frame-image {
   clip-path: inset(7.2% 4.2% 9.5%);
 }
-.forged .frame-image {
-  clip-path: inset(5% 5.3% 6.7%);
+/* Coordinates of the visible wood and the opening in each frame PNG, in source pixels. */
+#etude-1.wood {
+  --wood-left: 96;
+  --wood-top: 81;
+  --wood-right: 1354;
+  --wood-bottom: 997;
+  --opening-left: 351;
+  --opening-top: 323;
+  --opening-right: 1096;
+  --opening-bottom: 744;
+  --photo-ratio: 1.5;
+}
+#etude-2.wood {
+  --wood-left: 60;
+  --wood-top: 58;
+  --wood-right: 1393;
+  --wood-bottom: 1012;
+  --opening-left: 292;
+  --opening-top: 282;
+  --opening-right: 1157;
+  --opening-bottom: 780;
+  --photo-ratio: calc(4 / 3);
+}
+.wood .framed-artwork {
+  --wood-width: calc(var(--wood-right) - var(--wood-left));
+  --wood-height: calc(var(--wood-bottom) - var(--wood-top));
+  --opening-width: calc(var(--opening-right) - var(--opening-left));
+  --opening-height: calc(var(--opening-bottom) - var(--opening-top));
+  aspect-ratio: calc(
+    var(--photo-ratio) * var(--wood-width) * var(--opening-height) /
+    (var(--wood-height) * var(--opening-width))
+  );
+  overflow: clip;
+}
+.wood .frame-image {
+  inset: auto;
+  left: calc(-100% * var(--wood-left) / var(--wood-width));
+  top: calc(-100% * var(--wood-top) / var(--wood-height));
+  width: calc(100% * 1448 / var(--wood-width));
+  height: calc(100% * 1086 / var(--wood-height));
+  max-width: none;
+  clip-path: none;
+}
+.wood .photo-window {
+  left: calc(100% * (var(--opening-left) - var(--wood-left)) / var(--wood-width));
+  top: calc(100% * (var(--opening-top) - var(--wood-top)) / var(--wood-height));
+  width: calc(100% * var(--opening-width) / var(--wood-width));
+  height: calc(100% * var(--opening-height) / var(--wood-height));
+}
+.wood .glass {
+  box-shadow: inset 0 2px 6px #0007;
 }
 .photo-window {
   position: absolute;
@@ -425,12 +484,8 @@ main {
 .photo-window > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   filter: brightness(var(--art-light, 1));
-  transition: transform 1.2s var(--ease);
-}
-.framed-artwork:hover .photo-window > img {
-  transform: scale(1.015);
 }
 .glass {
   position: absolute;
@@ -543,31 +598,6 @@ h3 {
 }
 .hall-navigation a:focus-visible {
   outline-color: var(--ink);
-}
-.sound {
-  position: fixed;
-  right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  color: #eee;
-  background: transparent;
-}
-.sound:hover {
-  color: var(--accent);
-}
-.sound-icon {
-  width: 24px;
-  height: 24px;
-  filter: drop-shadow(0 1px 3px #000);
-}
-.sound[aria-pressed="true"] .sound-slash,
-.sound[aria-pressed="false"] .sound-waves {
-  display: none;
 }
 .exhibition-footer {
   position: relative;
@@ -933,7 +963,10 @@ select {
     --art-label-gap: 24px;
     padding-inline: 0;
   }
-  .landscape .framed-artwork {
+  .landscape.wood .framed-artwork {
+    width: 100%;
+  }
+  .landscape:not(.wood) .framed-artwork {
     /* The PNG includes padding around the frame. Fit its visible bounds to the screen. */
     --frame-x: 0.066;
     --frame-top: 0.074;
@@ -944,22 +977,17 @@ select {
     aspect-ratio: calc(var(--art-ratio, 1.333333) * var(--frame-w) / var(--frame-h));
     overflow: clip;
   }
-  #etude-2 .framed-artwork {
-    --frame-x: 0.041;
-    --frame-top: 0.052;
-    --frame-bottom: 0.068;
-  }
-  .landscape.graphite .framed-artwork {
+  .landscape.graphite:not(.wood) .framed-artwork {
     --frame-x: 0.052;
     --frame-top: 0.06;
     --frame-bottom: 0.06;
   }
-  .landscape.graphite .framed-artwork:has(.frame-image[src*="3x2"]) {
+  .landscape.graphite:not(.wood) .framed-artwork:has(.frame-image[src*="3x2"]) {
     --frame-x: 0.045;
     --frame-top: 0.064;
     --frame-bottom: 0.064;
   }
-  .landscape .frame-image {
+  .landscape:not(.wood) .frame-image {
     inset: auto;
     left: calc(-100% * var(--frame-x) / var(--frame-w));
     top: calc(-100% * var(--frame-top) / var(--frame-h));
@@ -972,7 +1000,7 @@ select {
   .landscape.graphite .frame-image[src*="3x2"] {
     clip-path: none;
   }
-  .landscape .photo-window {
+  .landscape:not(.wood) .photo-window {
     left: calc((var(--left) - 100% * var(--frame-x)) / var(--frame-w));
     top: calc((var(--top) - 100% * var(--frame-top)) / var(--frame-h));
     width: calc(var(--width) / var(--frame-w));
@@ -1007,9 +1035,6 @@ select {
   }
   .hall-navigation a:focus-visible {
     outline-offset: -3px;
-  }
-  .in-hall .sound {
-    bottom: calc(var(--hall-bar-height) + 8px + env(safe-area-inset-bottom, 0px));
   }
   .exhibition-footer {
     padding: 24px 24px calc(96px + env(safe-area-inset-bottom, 0px));
@@ -1093,9 +1118,6 @@ select {
     opacity: 1;
     filter: none;
   }
-  .framed-artwork:hover .photo-window > img {
-    transform: none;
-  }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
   .neon-stage.is-active .neon-off,
@@ -1119,7 +1141,7 @@ select {
   gap: var(--art-label-gap, clamp(8px, 1.8vw, 28px));
 }
 .lead-exhibit .framed-artwork {
-  width: 100%;
+  width: min(100%, calc(76svh * var(--art-ratio)));
 }
 @media (max-width: 700px) {
   .exhibit-section.lead-exhibit {

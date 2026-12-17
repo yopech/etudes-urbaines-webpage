@@ -16,7 +16,7 @@ async function checkMobileNeon(browser) {
     const requested = [];
     page.on('request', request => requested.push(new URL(request.url()).pathname));
     await page.goto(url);
-    await page.waitForFunction(() => !document.querySelector('#breaker').disabled);
+    await page.waitForFunction(() => !document.querySelector('#neon-stage').disabled);
     const stage = page.locator('#neon-stage');
     const readFrames = () => stage.locator('img').evaluateAll(images => images.map(image => {
       const { x, y, width, height } = image.getBoundingClientRect();
@@ -33,8 +33,7 @@ async function checkMobileNeon(browser) {
     assert.deepEqual(frames.map(frame => frame.opacity), [1, 0, 0]);
     await page.screenshot({ path: path.join(output, 'round-neon-off.png') });
 
-    await page.locator('#sound').tap();
-    await page.locator('#breaker').tap();
+    await page.locator('#neon-stage').tap();
     const seekIgnition = time => stage.evaluate((stage, time) => {
       for (const animation of stage.getAnimations({ subtree: true })) {
         animation.pause();
@@ -55,7 +54,7 @@ async function checkMobileNeon(browser) {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.deepEqual((await readFrames()).map(frame => frame.visibility), ['hidden', 'hidden', 'visible']);
-    await page.locator('#breaker').tap();
+    await page.locator('#neon-stage').tap();
     assert.deepEqual((await readFrames()).map(frame => frame.opacity), [1, 0, 0]);
   } finally {
     await context.close();
@@ -72,18 +71,17 @@ async function checkMobileNeon(browser) {
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     await page.goto(url);
-    await page.locator('#breaker').waitFor({ state: 'visible' });
-    await page.waitForFunction(() => !document.querySelector('#breaker').disabled);
+    await page.locator('#neon-stage').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => !document.querySelector('#neon-stage').disabled);
     assert.equal(await page.locator('#exhibition').getAttribute('inert'), '');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden');
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-off.png`) });
-    await page.locator('#sound').click();
-    await page.locator('#breaker').press('Space');
+    await page.locator('#neon-stage').press('Space');
     await page.waitForTimeout(2900);
-    assert.equal(await page.locator('#breaker').getAttribute('aria-checked'), 'true');
+    assert.equal(await page.locator('#neon-stage').getAttribute('aria-checked'), 'true');
     assert.equal(await page.evaluate(() => document.querySelector('#exhibition').inert), false);
     assert.deepEqual(await page.locator('.exhibit-section').evaluateAll(sections => sections.map(section => section.id)),
-      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-1', 'etude-2', 'etude-3', 'etude-9', 'etude-4']);
+      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-1', 'etude-2', 'etude-10', 'etude-3', 'etude-9', 'etude-12', 'etude-4']);
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-hero.png`) });
     assert.equal(await page.locator('.entrance-credit').count(), 0);
     assert.equal(await page.locator('.scroll-cue').getAttribute('aria-label'), 'Перейти к первой фотографии');
@@ -141,12 +139,12 @@ async function checkMobileNeon(browser) {
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.locator('#breaker').click();
-    assert.equal(await page.locator('#breaker').getAttribute('aria-checked'), 'false');
+    await page.locator('#neon-stage').click();
+    assert.equal(await page.locator('#neon-stage').getAttribute('aria-checked'), 'false');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden');
     assert.deepEqual(errors, []);
     await checkMobileNeon(browser);
-    console.log(`PASS ${engine}: entry, sustained flicker, nine works, inspection, order drafts, accessibility, 320–1440px, power-off`);
+    console.log(`PASS ${engine}: entry, sustained flicker, twelve works, inspection, order drafts, accessibility, 320–1440px, power-off`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -18,15 +18,15 @@
       href="assets/vendor/locomotive-scroll.css?v=20261116-placards"
     />
     <link rel="stylesheet" href="neon.css?v=20261116-placards" />
-    <link rel="stylesheet" href="exhibition.css?v=20261214-artworks" />
+    <link rel="stylesheet" href="exhibition.css?v=20261218-frames" />
     <script
       defer
       src="assets/vendor/locomotive-scroll.js?v=20261116-placards"
     ></script>
     <script defer src="scroll.js?v=20261116-mobile-bar"></script>
     <script defer src="catalog.js?v=20261214-artworks"></script>
-    <script defer src="power.js?v=20261214-neon-control"></script>
-    <script defer src="exhibition.js?v=20261214-artworks"></script>
+    <script defer src="power.js?v=20261218-no-audio"></script>
+    <script defer src="exhibition.js?v=20261218-no-audio"></script>
   </head>
   <body>
     <main>
@@ -306,7 +306,7 @@
         </section>
 
         <section
-          class="exhibit-section landscape"
+          class="exhibit-section landscape wood"
           id="etude-1"
           data-work="1"
           aria-labelledby="title-1"
@@ -315,7 +315,6 @@
             <button
               class="framed-artwork"
               data-inspect="1"
-              style="--top: 28.5%; --left: 24.2%; --width: 51.6%; --height: 43%"
               aria-label="Рассмотреть фотографию «Спасатель 03»"
             >
               <img
@@ -357,7 +356,7 @@
         </section>
 
         <section
-          class="exhibit-section landscape label-left"
+          class="exhibit-section landscape wood label-left"
           id="etude-2"
           data-work="2"
           aria-labelledby="title-2"
@@ -366,7 +365,6 @@
             <button
               class="framed-artwork"
               data-inspect="2"
-              style="--top: 25%; --left: 20.2%; --width: 59.6%; --height: 50%"
               aria-label="Рассмотреть фотографию «Тбилиси»"
             >
               <img
@@ -415,7 +413,7 @@
             </button>
             <article class="museum-placard">
               <p class="placard-author">Игорь Печорский</p>
-              <h2 class="placard-title" id="title-10">Сквозь сетку</h2>
+              <h2 class="placard-title" id="title-10">Сквозь&nbsp;сетку</h2>
               <p class="placard-medium">Fujicolor DPII Silk, 60 × 40 см</p>
               <button type="button" class="placard-order" data-order="10" aria-label="Приобрести отпечаток «Сквозь сетку»">Приобрести отпечаток</button>
             </article>
@@ -459,7 +457,7 @@
             </button>
             <article class="museum-placard">
               <p class="placard-author">Игорь Печорский</p>
-              <h2 class="placard-title" id="title-3">Сити в тумане, 2026</h2>
+              <h2 class="placard-title" id="title-3">Сити в&nbsp;тумане, 2026</h2>
               <p class="placard-medium">Fujicolor DPII Silk, 40 × 60 см</p>
               <button
                 type="button"
@@ -510,7 +508,7 @@
             </button>
             <article class="museum-placard">
               <p class="placard-author">Игорь Печорский</p>
-              <h2 class="placard-title" id="title-9">Под башнями</h2>
+              <h2 class="placard-title" id="title-9">Под&nbsp;башнями</h2>
               <p class="placard-medium">Fujicolor DPII Silk, 60 × 40 см</p>
               <button
                 type="button"
@@ -532,7 +530,7 @@
             </button>
             <article class="museum-placard">
               <p class="placard-author">Игорь Печорский</p>
-              <h2 class="placard-title" id="title-12">В сумерках</h2>
+              <h2 class="placard-title" id="title-12">В&nbsp;сумерках</h2>
               <p class="placard-medium">Fujicolor DPII Silk, 40 × 60 см</p>
               <button type="button" class="placard-order" data-order="12" aria-label="Приобрести отпечаток «В сумерках»">Приобрести отпечаток</button>
             </article>
@@ -540,7 +538,7 @@
         </section>
 
         <section
-          class="exhibit-section portrait forged label-left"
+          class="exhibit-section portrait graphite label-left"
           id="etude-4"
           data-work="4"
           aria-labelledby="title-4"
@@ -549,12 +547,12 @@
             <button
               class="framed-artwork"
               data-inspect="4"
-              style="--top: 11.8%; --left: 14.5%; --width: 71%; --height: 74.2%"
+              style="--top: 6%; --left: 7%; --width: 86%; --height: 88.1%; --art-ratio: 0.76831"
               aria-label="Рассмотреть фотографию «Космай»"
             >
               <img
                 class="frame-image"
-                src="frame-4.png"
+                src="frame-norilsk-3x4.png"
                 alt=""
                 width="1086"
                 height="1448"
@@ -666,21 +664,6 @@
       <a href="#etude-12" aria-label="В сумерках">11</a>
       <a href="#etude-4" aria-label="Космай">12</a>
     </nav>
-    <button
-      class="sound"
-      id="sound"
-      type="button"
-      aria-pressed="true"
-      aria-label="Звук выставки"
-    >
-      <svg class="sound-icon" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M3 9v6h4l5 4V5L7 9H3Z" />
-        <path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6" />
-        <path class="sound-slash" d="M3 3l18 18" />
-      </svg>
-    </button>
     <p class="sr-only" id="status" role="status" aria-live="polite">
       Свет выключен.
     </p>
@@ -821,7 +804,6 @@
         }
         .hero,
         .hall-navigation,
-        .sound,
         #exhibition {
           display: none;
         }
