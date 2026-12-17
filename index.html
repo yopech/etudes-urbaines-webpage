@@ -9,16 +9,15 @@
       name="description"
       content="Фотографические этюды Игоря Печорского. Закрытая ночная выставка Études Urbaines. Авторские отпечатки 5 900 ₽."
     />
-    <link rel="preload" as="image" href="assets/neon-mobile/neon-mobile-off.png" media="(max-width: 700px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="neon-off.jpg" media="(width > 700px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="neon-partial.jpg" media="(width > 700px)" />
-    <link rel="preload" as="image" href="neon-on.jpg" media="(width > 700px)" />
+    <link rel="preload" as="image" href="neon-off.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="neon-partial.jpg" />
+    <link rel="preload" as="image" href="neon-on.jpg" />
     <link
       rel="stylesheet"
       href="assets/vendor/locomotive-scroll.css?v=20261116-placards"
     />
     <link rel="stylesheet" href="neon.css?v=20261116-placards" />
-    <link rel="stylesheet" href="exhibition.css?v=20261218-auto-entry" />
+    <link rel="stylesheet" href="exhibition.css?v=20261218-wide-neon" />
     <script
       defer
       src="assets/vendor/locomotive-scroll.js?v=20261116-placards"
@@ -36,18 +35,9 @@
         </h1>
         <div class="neon-mount">
           <div class="neon-stage" id="neon-stage" aria-hidden="true">
-            <picture>
-              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-off.png" />
-              <img class="neon-off" src="neon-off.jpg" alt="" width="1983" height="793" fetchpriority="high" draggable="false" />
-            </picture>
-            <picture>
-              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-partial.png" />
-              <img class="neon-partial" src="neon-partial.jpg" alt="" width="1983" height="793" draggable="false" />
-            </picture>
-            <picture>
-              <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-on.png" />
-              <img class="neon-on" src="neon-on.jpg" alt="" width="1983" height="793" draggable="false" />
-            </picture>
+            <img class="neon-off" src="neon-off.jpg" alt="" width="1983" height="793" fetchpriority="high" draggable="false" />
+            <img class="neon-partial" src="neon-partial.jpg" alt="" width="1983" height="793" draggable="false" />
+            <img class="neon-on" src="neon-on.jpg" alt="" width="1983" height="793" draggable="false" />
           </div>
         </div>
         <p class="notice" id="notice" role="status"></p>

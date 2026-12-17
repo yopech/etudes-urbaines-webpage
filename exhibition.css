@@ -846,38 +846,13 @@ select {
     gap: 10px;
   }
   .neon-mount {
-    width: min(82%, 430px, max(100px, calc(100svh - clamp(86px, 17svh, 148px) - 142px)));
-  }
-  .neon-stage {
-    aspect-ratio: 1;
-    mix-blend-mode: normal;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .neon-stage img {
-    /* All three PNGs have the same transparent padding and use the same scale. */
-    width: 114%;
-    height: 114%;
-    max-width: none;
-    inset: -7%;
-    object-fit: contain;
-  }
-  .neon-stage .neon-off {
-    filter: none;
-  }
-  .neon-stage.is-active .neon-off {
-    animation: clear-mobile-neon-underlay var(--ignition) steps(1, end) both;
-  }
-  .neon-stage.is-active .neon-partial {
-    animation:
-      strike-partial var(--ignition) linear both,
-      clear-mobile-neon-underlay var(--ignition) steps(1, end) both;
+    width: min(92vw, 136svh);
   }
   .hero.is-compact {
     padding-top: 1svh;
   }
   .hero.is-compact .neon-mount {
-    width: min(42vw, 21svh, 190px);
+    width: min(68vw, 53svh);
   }
   .exhibit-section,
   .exhibit-section.label-left {
@@ -1020,11 +995,6 @@ select {
     font-size: 38px;
   }
 }
-/* At the final strike, the full PNG already contains the ring and the glass. */
-@keyframes clear-mobile-neon-underlay {
-  from { visibility: visible; }
-  70%, to { visibility: hidden; }
-}
 @media (max-height: 560px) and (min-width: 701px) {
   .hero {
     padding: 28px 0 48px;
@@ -1055,12 +1025,6 @@ select {
   .is-active .neon-on {
     opacity: 1;
     filter: none;
-  }
-}
-@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
-  .neon-stage.is-active .neon-off,
-  .neon-stage.is-active .neon-partial {
-    visibility: hidden;
   }
 }
 
@@ -1116,9 +1080,6 @@ select {
   }
 }
 @media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
-  .hero.is-compact .neon-mount {
-    width: 15svh;
-  }
   .lead-exhibit .exhibit-layout {
     gap: 12px;
   }

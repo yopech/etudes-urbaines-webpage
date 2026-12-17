@@ -96,7 +96,7 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     assert(await fallback.locator(".static-gallery").isVisible());
     assert.equal(await fallback.locator(".static-gallery img").count(), 9);
     const broken = await context.newPage();
-    await broken.route("**/neon-mobile-partial.png", (route) => route.abort());
+    await broken.route("**/neon-partial.jpg", (route) => route.abort());
     await broken.goto(base);
     await broken.locator("body.exhibition-open").waitFor();
     assert(await broken.locator(".neon-stage.is-lit").isVisible());

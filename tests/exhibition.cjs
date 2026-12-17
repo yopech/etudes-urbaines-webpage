@@ -32,30 +32,35 @@ async function checkMobileNeon(browser) {
     await seekIgnition(0);
     const frames = await readFrames();
     assert.deepEqual(frames.map(frame => new URL(frame.src).pathname.split('/').pop()),
-      ['neon-mobile-off.png', 'neon-mobile-partial.png', 'neon-mobile-on.png']);
+      ['neon-off.jpg', 'neon-partial.jpg', 'neon-on.jpg']);
     assert(frames.every(frame => frame.rect.every((n, i) => n === frames[0].rect[i])));
     const bounds = await stage.boundingBox();
-    assert(Math.abs(bounds.width / 390 - 0.82) < 0.01);
-    assert(!requested.some(path => /\/neon-(off|partial|on)\.jpg$/.test(path)));
+    assert(Math.abs(bounds.width / 390 - 0.92) < 0.01);
+    assert(Math.abs(bounds.width / bounds.height - 1024 / 405) < 0.01);
+    assert(!requested.some(path => path.includes('/neon-mobile/')));
     assert.deepEqual(frames.map(frame => frame.opacity), [1, 0, 0]);
-    await page.screenshot({ path: path.join(output, 'round-neon-off.png') });
+    await page.screenshot({ path: path.join(output, 'mobile-wide-neon-off.png') });
 
     await seekIgnition(1140);
     const partial = await readFrames();
     assert.equal(partial[1].opacity, 1);
     assert.equal(partial[2].opacity, 0);
-    await page.screenshot({ path: path.join(output, 'round-neon-partial.png') });
+    await page.screenshot({ path: path.join(output, 'mobile-wide-neon-partial.png') });
     await seekIgnition(1800);
     const full = await readFrames();
-    assert.deepEqual(full.map(frame => frame.visibility), ['hidden', 'hidden', 'visible']);
+    assert.equal(full[2].visibility, 'visible');
     assert.equal(full[2].opacity, 1);
     assert.deepEqual(full.map(frame => frame.rect), frames.map(frame => frame.rect));
-    await page.screenshot({ path: path.join(output, 'round-neon-on.png') });
+    await page.screenshot({ path: path.join(output, 'mobile-wide-neon-on.png') });
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    assert.deepEqual((await readFrames()).map(frame => frame.visibility), ['hidden', 'hidden', 'visible']);
     await page.locator('body.exhibition-open').waitFor();
-    assert((await stage.boundingBox()).width < bounds.width);
+    assert.equal((await readFrames())[2].opacity, 1);
+    const compact = await stage.boundingBox();
+    assert(compact.width < bounds.width);
+    assert(Math.abs(compact.width / compact.height - bounds.width / bounds.height) < 0.01);
+    const photo = await page.locator('.lead-exhibit .photo-window').boundingBox();
+    assert(compact.y + compact.height <= photo.y);
   } finally {
     await context.close();
   }
