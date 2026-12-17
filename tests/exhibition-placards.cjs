@@ -12,7 +12,7 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
     const reflections = new Set(await page.locator('.exhibit-section').evaluateAll(
       sections => sections.map(section => getComputedStyle(section, '::before').backgroundImage),
     ));
-    assert.equal(reflections.size, 9);
+    assert.equal(reflections.size, require('../catalog.js').works.length);
     assert.equal(await page.locator('.spotlight, .warm-pool, .edition-choice, [data-price]').count(), 0);
 
     for (const width of [1440, 390, 320]) {
@@ -28,14 +28,15 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
           font: style.fontFamily, titleWeight: title.fontWeight, authorWeight: author.fontWeight,
           below: rect.top >= art.bottom,
           labelGap: rect.top - art.bottom,
-          wide: art.width >= innerWidth * 0.9,
+          fits: art.height <= innerHeight * 0.76 + 1 && art.width <= innerWidth + 1,
           edgeToEdge: Math.abs(art.left) <= 1 && Math.abs(art.right - innerWidth) <= 1,
           landscape: label.closest('.exhibit-section').classList.contains('landscape'),
         };
       }));
       assert(result.every(r => r.transparent && r.font.includes('Tilda Sans VF') && r.titleWeight === '400' && r.authorWeight === '300'));
-      assert(result[0].wide && result[0].below);
-      if (width <= 700) assert(result.filter(r => r.landscape).every(r => r.edgeToEdge && Math.abs(r.labelGap - 24) < 1));
+      assert(result[0].fits && result[0].below);
+      assert(result[0].labelGap >= 11 && result[0].labelGap <= 21, JSON.stringify(result[0]));
+      if (width <= 700) assert(result.slice(1).filter(r => r.landscape).every(r => r.edgeToEdge && Math.abs(r.labelGap - 24) < 1));
       assert(result.slice(1).every(r => r.below === (width <= 700)));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
@@ -61,7 +62,7 @@ const base = process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/';
     await page.evaluate(() => document.fonts.ready);
     await moveTo('#etude-5 .exhibit-layout');
     await page.screenshot({ path: 'test-results/placards-mobile.png' });
-    console.log('PASS: transparent labels, nine reflections, Tilda Sans, full-width lead, scroll lighting and reduced motion');
+    console.log('PASS: transparent labels, distinct reflections, Tilda Sans, viewport-sized lead, scroll lighting and reduced motion');
   } finally {
     await browser.close();
   }

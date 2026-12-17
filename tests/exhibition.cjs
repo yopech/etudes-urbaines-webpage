@@ -16,13 +16,20 @@ async function checkMobileNeon(browser) {
     const requested = [];
     page.on('request', request => requested.push(new URL(request.url()).pathname));
     await page.goto(url);
-    await page.waitForFunction(() => !document.querySelector('#neon-stage').disabled);
+    await page.locator('#neon-stage.is-active').waitFor();
     const stage = page.locator('#neon-stage');
     const readFrames = () => stage.locator('img').evaluateAll(images => images.map(image => {
       const { x, y, width, height } = image.getBoundingClientRect();
       const style = getComputedStyle(image);
       return { src: image.currentSrc, rect: [x, y, width, height], opacity: Number(style.opacity), visibility: style.visibility };
     }));
+    const seekIgnition = time => stage.evaluate((stage, time) => {
+      for (const animation of stage.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+    }, time);
+    await seekIgnition(0);
     const frames = await readFrames();
     assert.deepEqual(frames.map(frame => new URL(frame.src).pathname.split('/').pop()),
       ['neon-mobile-off.png', 'neon-mobile-partial.png', 'neon-mobile-on.png']);
@@ -33,13 +40,6 @@ async function checkMobileNeon(browser) {
     assert.deepEqual(frames.map(frame => frame.opacity), [1, 0, 0]);
     await page.screenshot({ path: path.join(output, 'round-neon-off.png') });
 
-    await page.locator('#neon-stage').tap();
-    const seekIgnition = time => stage.evaluate((stage, time) => {
-      for (const animation of stage.getAnimations({ subtree: true })) {
-        animation.pause();
-        animation.currentTime = time;
-      }
-    }, time);
     await seekIgnition(1140);
     const partial = await readFrames();
     assert.equal(partial[1].opacity, 1);
@@ -54,8 +54,8 @@ async function checkMobileNeon(browser) {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.deepEqual((await readFrames()).map(frame => frame.visibility), ['hidden', 'hidden', 'visible']);
-    await page.locator('#neon-stage').tap();
-    assert.deepEqual((await readFrames()).map(frame => frame.opacity), [1, 0, 0]);
+    await page.locator('body.exhibition-open').waitFor();
+    assert((await stage.boundingBox()).width < bounds.width);
   } finally {
     await context.close();
   }
@@ -72,26 +72,45 @@ async function checkMobileNeon(browser) {
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     await page.goto(url);
     await page.locator('#neon-stage').waitFor({ state: 'visible' });
-    await page.waitForFunction(() => !document.querySelector('#neon-stage').disabled);
+    await page.locator('#neon-stage.is-active').waitFor();
     assert.equal(await page.locator('#exhibition').getAttribute('inert'), '');
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden');
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-off.png`) });
-    await page.locator('#neon-stage').press('Space');
-    await page.waitForTimeout(2900);
-    assert.equal(await page.locator('#neon-stage').getAttribute('aria-checked'), 'true');
+    const stage = page.locator('#neon-stage');
+    const initial = await stage.boundingBox();
+    assert.equal(await page.locator('.hero button, .hero [role=switch]').count(), 0);
+    await page.waitForFunction(() => {
+      const mount = document.querySelector('.neon-mount');
+      const photo = document.querySelector('.lead-exhibit .photo-window');
+      return mount.getAnimations().length && photo.getBoundingClientRect().top < innerHeight;
+    });
+    const moving = await stage.boundingBox();
+    await page.locator('body.in-hall').waitFor();
+    const final = await stage.boundingBox();
+    assert(initial.width > moving.width && moving.width > final.width);
+    assert(initial.y > moving.y && moving.y > final.y);
+    const print = await page.locator('.lead-exhibit .photo-window').boundingBox();
+    assert(print.y > final.y + final.height && print.y + print.height < 1000);
     assert.equal(await page.evaluate(() => document.querySelector('#exhibition').inert), false);
     assert.deepEqual(await page.locator('.exhibit-section').evaluateAll(sections => sections.map(section => section.id)),
       ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-1', 'etude-2', 'etude-10', 'etude-3', 'etude-9', 'etude-12', 'etude-4']);
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-hero.png`) });
     assert.equal(await page.locator('.entrance-credit').count(), 0);
-    assert.equal(await page.locator('.scroll-cue').getAttribute('aria-label'), 'Перейти к первой фотографии');
+    assert.equal(await page.locator('.scroll-cue').count(), 0);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
     const hum = await page.locator('.neon-on').evaluate(el => el.getAnimations().map(a => a.animationName));
     assert(hum.includes('voltage-hum'));
-    for (const i of [5, 6, 7, 8, 1, 2, 3, 9, 4]) {
+    for (let i = 1; i <= works.length; i++) {
       const section = page.locator(`#etude-${i}`);
       await section.scrollIntoViewIfNeeded();
+      await section.locator('.photo-window').hover();
       await page.waitForTimeout(250);
+      const hint = await section.locator('.photo-window').evaluate(photo => {
+        const style = getComputedStyle(photo, '::after');
+        return [style.content, style.opacity, parseFloat(style.bottom)];
+      });
+      assert(hint[0].includes('Рассмотреть вблизи') && hint[1] === '1' && hint[2] >= 10);
+      if (i === 6) assert((await stage.boundingBox()).y < -final.height);
       assert.equal(await section.locator('.spotlight').count(), 0);
       await page.screenshot({ path: path.join(output, `exhibition-${engine}-work-${i}.png`) });
       assert(await section.locator('.photo-window img').evaluate(el => el.complete && el.naturalWidth > 0));
@@ -139,12 +158,11 @@ async function checkMobileNeon(browser) {
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.locator('#neon-stage').click();
-    assert.equal(await page.locator('#neon-stage').getAttribute('aria-checked'), 'false');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'hidden');
+    assert.equal(await page.locator('#exhibition').evaluate(el => el.inert), false);
+    assert.equal((await stage.boundingBox()).width, final.width);
     assert.deepEqual(errors, []);
     await checkMobileNeon(browser);
-    console.log(`PASS ${engine}: entry, sustained flicker, twelve works, inspection, order drafts, accessibility, 320–1440px, power-off`);
+    console.log(`PASS ${engine}: entry, sustained flicker, twelve works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

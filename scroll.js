@@ -168,7 +168,7 @@
     )
       return;
     const anchor = event.target.closest(
-      '.scroll-cue[href^="#"],.hall-navigation a[href^="#"]',
+      '.hall-navigation a[href^="#"]',
     );
     if (!anchor) return;
     const target = document.querySelector(anchor.hash);
@@ -177,7 +177,6 @@
     if (location.hash !== anchor.hash) history.pushState(null, "", anchor.hash);
     to(target);
   });
-  window.addEventListener("exhibitionpower", sync);
   document.addEventListener("visibilitychange", sync);
   reduced.addEventListener("change", sync);
   window.addEventListener("pagehide", (event) => {

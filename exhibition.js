@@ -14,11 +14,9 @@
       artwork: section.querySelector(".framed-artwork"),
     };
   });
-  const hero = document.querySelector(".hero");
   const footer = document.querySelector(".exhibition-footer");
   const hallNavigation = document.querySelector(".hall-navigation");
   const navigation = [...hallNavigation.querySelectorAll("a")];
-  const cue = document.querySelector(".scroll-cue");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let open = false;
   let frameId = 0;
@@ -48,8 +46,7 @@
     const footerBoundary = navigationBounds.width > navigationBounds.height
       ? innerHeight * 0.62
       : navigationBounds.bottom;
-    const inHall = scroll > hero.offsetHeight * 0.72 &&
-      footer.getBoundingClientRect().top > footerBoundary;
+    const inHall = footer.getBoundingClientRect().top > footerBoundary;
 
     let closest = -1;
     let distance = Infinity;
@@ -70,18 +67,10 @@
       works[index].artwork.style.setProperty("--art-light", brightness.toFixed(3));
     });
     body.classList.toggle("in-hall", inHall);
-    cue.classList.toggle("is-scrolled", scroll > 80);
-    cue.tabIndex = scroll > 80 ? -1 : 0;
     navigation.forEach((link, index) => {
       link.setAttribute("aria-current", String(inHall && index === closest));
     });
   }
-  window.addEventListener("exhibitionpower", (event) => {
-    open = event.detail.active;
-    cue.tabIndex = open ? 0 : -1;
-    if (!open) body.classList.remove("in-hall");
-    measure();
-  });
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", measure, { passive: true });
   reducedMotion.addEventListener("change", schedule);
@@ -90,7 +79,7 @@
   measure();
   document.querySelector("#exit-exhibition").addEventListener("click", () => {
     globalThis.ExhibitionScroll.to(0);
-    document.querySelector("#neon-stage").focus({ preventScroll: true });
+    document.querySelector("#exhibition-title").focus({ preventScroll: true });
   });
 
   const inspection = document.querySelector("#inspection");
@@ -294,20 +283,20 @@
   const directRoute = location.hash.match(
     /^#(?:etude-(\d+)|(view|order)\/(\d+))$/,
   );
-  if (directRoute) {
-    const openRoute = () => {
-      globalThis.ExhibitionPower.open();
-      const work = works.find((item) => item.id === Number(directRoute[1] || directRoute[3]));
-      requestAnimationFrame(() => {
-        globalThis.ExhibitionScroll.to(work.section, { immediate: true });
-        if (directRoute[2]) {
-          history.replaceState(null, "", `#etude-${work.id}`);
-          if (directRoute[2] === "view") inspect(work, work.artwork);
-          else requestOrder(work, work.section.querySelector("[data-order]"));
-        }
-      });
-    };
-    if (globalThis.ExhibitionPower.ready) openRoute();
-    else window.addEventListener("exhibitionready", openRoute, { once: true });
-  }
+  const linkedWork = directRoute && works.find(
+    (item) => item.id === Number(directRoute[1] || directRoute[3]),
+  );
+  globalThis.enterExhibition(Boolean(linkedWork)).then(() => {
+    open = true;
+    measure();
+    if (!linkedWork) return;
+    requestAnimationFrame(() => {
+      globalThis.ExhibitionScroll.to(linkedWork.section, { immediate: true });
+      if (directRoute[2]) {
+        history.replaceState(null, "", `#etude-${linkedWork.id}`);
+        if (directRoute[2] === "view") inspect(linkedWork, linkedWork.artwork);
+        else requestOrder(linkedWork, linkedWork.section.querySelector("[data-order]"));
+      }
+    });
+  });
 })();

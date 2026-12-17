@@ -7,9 +7,8 @@ const assert=require('node:assert/strict');
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.EXHIBITION_URL||'http://127.0.0.1:4173/');
-  await page.waitForFunction(()=>!document.querySelector('#neon-stage').disabled);
+  await page.locator('#neon-stage.is-active').waitFor();
   assert.equal(await page.locator('body').getAttribute('data-scroll-mode'),'native');
-  await page.locator('#neon-stage').click();
   await page.waitForFunction(()=>document.body.dataset.scrollMode==='locomotive');
   await page.mouse.move(1300,500);await page.mouse.wheel(0,650);
   await page.waitForTimeout(80);const early=await page.evaluate(()=>scrollY);
@@ -22,15 +21,16 @@ const assert=require('node:assert/strict');
   assert.equal(await page.evaluate(()=>scrollY),before);
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.documentElement.classList.contains('lenis-stopped'));
   await page.evaluate(()=>window.ExhibitionScroll.to(0,{immediate:true}));
-  await page.locator('.scroll-cue').click();
-  await page.waitForTimeout(1100);assert((await page.url()).includes('#etude-5'));assert(await page.evaluate(()=>scrollY>700));
+  await page.locator('.hall-navigation a[href="#etude-6"]').click();
+  await page.waitForTimeout(1100);assert((await page.url()).includes('#etude-6'));assert(await page.evaluate(()=>scrollY>700));
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.body.dataset.scrollMode==='native');
   assert(!await page.locator('html').evaluate(el=>el.classList.contains('has-smooth-scroll')));
   await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>document.body.dataset.scrollMode==='locomotive');
-  await page.evaluate(()=>window.ExhibitionScroll.to(0,{immediate:true}));await page.locator('#neon-stage').click();
-  await page.waitForFunction(()=>document.body.dataset.scrollMode==='native');
+  await page.locator('#exit-exhibition').click();
+  await page.waitForFunction(()=>scrollY===0);
+  assert(await page.locator('.hero.is-compact').isVisible());
   assert.equal(await page.evaluate(()=>scrollY),0);assert.deepEqual(errors,[]);
-  console.log(`PASS Locomotive: wheel interpolation ${early}→${late}, modal lock/resume, anchors, reduced motion, power-off`);
+  console.log(`PASS Locomotive: wheel interpolation ${early}→${late}, modal lock/resume, anchors, reduced motion, return to top`);
 
   const mobileContext = await browser.newContext({
    viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true,

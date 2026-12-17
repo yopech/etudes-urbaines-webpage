@@ -28,18 +28,15 @@ async function checkSilentExhibition() {
     });
 
     await page.goto(process.env.EXHIBITION_URL || 'http://127.0.0.1:4173/');
-    const light = page.locator('#neon-stage');
-    await light.click();
-    assert.equal(await light.getAttribute('aria-checked'), 'true');
-    assert.equal(await page.locator('#exhibition').getAttribute('aria-hidden'), 'false');
-    await light.click();
-    assert.equal(await light.getAttribute('aria-checked'), 'false');
-    assert.equal(await page.locator('#exhibition').getAttribute('aria-hidden'), 'true');
+    await page.locator('body.exhibition-open').waitFor();
+    assert.equal(await page.locator('.hero button, [role=switch]').count(), 0);
+    assert.equal(await page.locator('#exhibition').evaluate(el => el.inert), false);
+    assert.equal(await page.locator('.neon-on').evaluate(el => getComputedStyle(el).opacity), '1');
     assert.equal(await page.locator('#sound, audio, video').count(), 0);
     assert.equal(await page.evaluate(() => window.audioConstructors), 0);
     assert.deepEqual(requestedAudio, []);
     assert.deepEqual(errors, []);
-    console.log('PASS: light switch works without a sound control, audio playback or audio downloads');
+    console.log('PASS: automatic entry works without a sound control, audio playback or audio downloads');
   } finally {
     await browser.close();
   }

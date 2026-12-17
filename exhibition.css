@@ -150,8 +150,6 @@ main {
   display: block;
   padding: 0;
   border: 0;
-  background: transparent;
-  cursor: pointer;
   width: 100%;
   mix-blend-mode: screen;
   -webkit-mask-image:
@@ -181,46 +179,23 @@ main {
 .neon-off {
   filter: contrast(1.22) brightness(0.82);
 }
-.switch-wrap {
-  display: grid;
-  justify-items: center;
-  position: relative;
-  gap: 4px;
-}
-.switch-stage {
-  position: relative;
-  width: 140px;
-  height: 170px;
+/* The small sign occupies normal page space above the first print. */
+.hero.is-compact {
+  min-height: 0;
   padding: 0;
-  background: transparent;
-  cursor: pointer;
-  transition: transform 0.08s ease;
 }
-.switch-stage:active {
-  transform: scale(0.98);
+.hero.is-compact .neon-mount {
+  width: min(52vw, 46svh, 520px);
 }
-.switch-stage img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
-  filter: brightness(0.58) contrast(1.06)
-    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.92));
-}
-.switch-on {
-  opacity: 0;
-  transition: opacity 0.08s ease;
-}
-.room-lit .switch-on {
+.neon-stage.is-lit .neon-on {
   opacity: 1;
 }
-.switch-stage:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 4px;
-  filter: none;
+.neon-stage.is-lit .neon-partial,
+.neon-stage.is-lit .neon-off {
+  visibility: hidden;
+}
+.hero.is-compact .notice {
+  display: none;
 }
 .notice {
   max-width: 300px;
@@ -231,44 +206,12 @@ main {
 .notice:empty {
   display: none;
 }
-#entry-recovery {
-  display: grid;
-  gap: 8px;
-  max-width: 300px;
-}
-#entry-recovery button,
 #retry-photo {
   min-height: 48px;
   padding: 12px 16px;
   background: #182025;
   color: var(--accent);
   font-size: 14px;
-}
-.scroll-cue {
-  position: absolute;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-  transition:
-    opacity 1s 2.4s,
-    transform 1s 2.4s,
-    visibility 0s 2.4s;
-}
-.exhibition-open .scroll-cue {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-}
-.exhibition-open .scroll-cue.is-scrolled {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
 }
 #exhibition {
   position: relative;
@@ -286,7 +229,7 @@ main {
   opacity: 0.075;
   mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 180px), transparent);
 }
-.exhibition-open #exhibition {
+.is-compact + #exhibition {
   visibility: visible;
 }
 .exhibit-section {
@@ -503,10 +446,10 @@ main {
     #fff0 82%
   );
 }
-.framed-artwork::after {
+.photo-window::after {
   content: "Рассмотреть вблизи";
   position: absolute;
-  bottom: 4%;
+  bottom: clamp(10px, 4%, 24px);
   left: 50%;
   transform: translate(-50%, 6px);
   padding: 8px 12px;
@@ -523,8 +466,8 @@ main {
     opacity 160ms,
     transform 200ms var(--ease);
 }
-.framed-artwork:hover::after,
-.framed-artwork:focus-visible::after {
+.framed-artwork:hover .photo-window::after,
+.framed-artwork:focus-visible .photo-window::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -899,12 +842,11 @@ select {
     scrollbar-gutter: auto;
   }
   .hero {
-    --mobile-switch-height: clamp(86px, 17svh, 148px);
     padding: clamp(14px, 4svh, 44px) 0 clamp(54px, 8svh, 78px);
     gap: 10px;
   }
   .neon-mount {
-    width: min(82%, 430px, max(100px, calc(100svh - var(--mobile-switch-height) - 142px)));
+    width: min(82%, 430px, max(100px, calc(100svh - clamp(86px, 17svh, 148px) - 142px)));
   }
   .neon-stage {
     aspect-ratio: 1;
@@ -931,12 +873,11 @@ select {
       strike-partial var(--ignition) linear both,
       clear-mobile-neon-underlay var(--ignition) steps(1, end) both;
   }
-  .switch-stage {
-    width: calc(var(--mobile-switch-height) * 0.85);
-    height: var(--mobile-switch-height);
+  .hero.is-compact {
+    padding-top: 1svh;
   }
-  .switch-wrap {
-    gap: 8px;
+  .hero.is-compact .neon-mount {
+    width: min(42vw, 21svh, 190px);
   }
   .exhibit-section,
   .exhibit-section.label-left {
@@ -1092,9 +1033,6 @@ select {
   .neon-mount {
     width: min(58vw, 650px);
   }
-  .scroll-cue {
-    bottom: 8px;
-  }
 }
 @media (prefers-reduced-transparency: reduce) {
   dialog::backdrop {
@@ -1126,7 +1064,13 @@ select {
   }
 }
 
-/* The opening work uses the full gallery width, with its label below. */
+/* Allow for transparent padding around the sign and the graphite frame. */
+@media (min-width: 701px) {
+  .hero.is-compact {
+    margin-bottom: max(-3.5svh, -36px);
+  }
+}
+
 .exhibit-section.lead-exhibit {
   padding: 12px 2vw clamp(72px, 12vw, 140px);
   min-height: 0;
@@ -1138,20 +1082,48 @@ select {
 .lead-exhibit .exhibit-layout {
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--art-label-gap, clamp(8px, 1.8vw, 28px));
+  gap: clamp(12px, 1.8svh, 20px);
 }
-.lead-exhibit .framed-artwork {
-  width: min(100%, calc(76svh * var(--art-ratio)));
+@media (min-width: 701px) {
+  /* End the button at the visible frame, excluding the PNG's bottom 6%. */
+  .lead-exhibit .framed-artwork {
+    --frame-end: 0.94;
+    width: min(100%, calc(min(76svh, 85svh - 76px) * var(--art-ratio)));
+    aspect-ratio: calc(var(--art-ratio) / var(--frame-end));
+  }
+  .lead-exhibit .frame-image {
+    height: calc(100% / var(--frame-end));
+  }
+  .lead-exhibit .photo-window {
+    top: calc(var(--top) / var(--frame-end));
+    height: calc(var(--height) / var(--frame-end));
+  }
 }
 @media (max-width: 700px) {
+  .lead-exhibit.landscape.graphite .framed-artwork {
+    width: min(100%, calc((78svh - 52px - env(safe-area-inset-bottom, 0px)) * var(--art-ratio)));
+  }
   .exhibit-section.lead-exhibit {
-    padding: 12px 0 76px;
+    padding: 2px 0 76px;
     --picture-y: 38%;
     --label-y: 66%;
   }
 }
 
-.neon-stage:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+@media (max-width: 700px) and (orientation: landscape) {
+  .hall-navigation {
+    background: #0b0b0d;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+  .hero.is-compact .neon-mount {
+    width: 15svh;
+  }
+  .lead-exhibit .exhibit-layout {
+    gap: 12px;
+  }
+}
+
 #etude-10 { --reflection: #53617b70; --reflection-secondary: #64788b40; }
 #etude-11 { --reflection: #a64e1c70; --reflection-secondary: #b25d2e40; }
 #etude-12 { --reflection: #2b3c6870; --reflection-secondary: #42578140; }

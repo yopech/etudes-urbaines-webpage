@@ -7,7 +7,7 @@
     <title>Études Urbaines – ночная фотовыставка Игоря Печорского</title>
     <meta
       name="description"
-      content="Фотографические этюды Игоря Печорского. Включите свет и пройдите по закрытой ночной выставке. Авторские отпечатки 5 900 ₽."
+      content="Фотографические этюды Игоря Печорского. Закрытая ночная выставка Études Urbaines. Авторские отпечатки 5 900 ₽."
     />
     <link rel="preload" as="image" href="assets/neon-mobile/neon-mobile-off.png" media="(max-width: 700px)" fetchpriority="high" />
     <link rel="preload" as="image" href="neon-off.jpg" media="(width > 700px)" fetchpriority="high" />
@@ -18,33 +18,24 @@
       href="assets/vendor/locomotive-scroll.css?v=20261116-placards"
     />
     <link rel="stylesheet" href="neon.css?v=20261116-placards" />
-    <link rel="stylesheet" href="exhibition.css?v=20261218-frames" />
+    <link rel="stylesheet" href="exhibition.css?v=20261218-auto-entry" />
     <script
       defer
       src="assets/vendor/locomotive-scroll.js?v=20261116-placards"
     ></script>
-    <script defer src="scroll.js?v=20261116-mobile-bar"></script>
+    <script defer src="scroll.js?v=20261218-auto-entry"></script>
     <script defer src="catalog.js?v=20261214-artworks"></script>
-    <script defer src="power.js?v=20261218-no-audio"></script>
-    <script defer src="exhibition.js?v=20261218-no-audio"></script>
+    <script defer src="power.js?v=20261218-auto-entry"></script>
+    <script defer src="exhibition.js?v=20261218-auto-entry"></script>
   </head>
   <body>
     <main>
       <section class="hero" aria-labelledby="exhibition-title">
-        <h1 class="sr-only" id="exhibition-title">
+        <h1 class="sr-only" id="exhibition-title" tabindex="-1">
           Études Urbaines – закрытая ночная фотовыставка Игоря Печорского
         </h1>
         <div class="neon-mount">
-          <button
-            class="neon-stage"
-            id="neon-stage"
-            type="button"
-            role="switch"
-            aria-checked="false"
-            aria-label="Питание вывески Études Urbaines"
-            aria-describedby="caption"
-            disabled
-          >
+          <div class="neon-stage" id="neon-stage" aria-hidden="true">
             <picture>
               <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-off.png" />
               <img class="neon-off" src="neon-off.jpg" alt="" width="1983" height="793" fetchpriority="high" draggable="false" />
@@ -57,37 +48,9 @@
               <source media="(max-width: 700px)" srcset="assets/neon-mobile/neon-mobile-on.png" />
               <img class="neon-on" src="neon-on.jpg" alt="" width="1983" height="793" draggable="false" />
             </picture>
-          </button>
-        </div>
-        <div class="entry-status">
-          <p class="sr-only" id="caption">Загрузка вывески…</p>
-          <p class="notice" id="notice" role="status"></p>
-          <div id="entry-recovery" hidden>
-            <button type="button" id="retry-entry">Повторить загрузку</button
-            ><button type="button" id="skip-entry">
-              Открыть зал без анимации
-            </button>
           </div>
         </div>
-        <a
-          class="scroll-cue"
-          href="#etude-5"
-          tabindex="-1"
-          aria-label="Перейти к первой фотографии"
-          ><span aria-hidden="true"
-            ><svg
-              class="ui-icon"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M10 3v14m-5-5 5 5 5-5" /></svg></span
-        ></a>
+        <p class="notice" id="notice" role="status"></p>
       </section>
       <div id="exhibition" inert aria-hidden="true">
         <section
@@ -631,7 +594,7 @@
               >
                 <path d="M4 16 16 4M5 4h11v11" /></svg></a
             ><button id="exit-exhibition" type="button">
-              Вернуться к рубильнику
+              Вернуться к началу
               <svg
                 class="ui-icon"
                 viewBox="0 0 20 20"
@@ -664,9 +627,6 @@
       <a href="#etude-12" aria-label="В сумерках">11</a>
       <a href="#etude-4" aria-label="Космай">12</a>
     </nav>
-    <p class="sr-only" id="status" role="status" aria-live="polite">
-      Свет выключен.
-    </p>
     <dialog
       class="inspection-dialog"
       id="inspection"
