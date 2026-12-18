@@ -98,7 +98,11 @@ async function checkMobileNeon(browser) {
     assert(print.y > final.y + final.height && print.y + print.height < 1000);
     assert.equal(await page.evaluate(() => document.querySelector('#exhibition').inert), false);
     assert.deepEqual(await page.locator('.exhibit-section').evaluateAll(sections => sections.map(section => section.id)),
-      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-1', 'etude-2', 'etude-10', 'etude-3', 'etude-9', 'etude-12', 'etude-4']);
+      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-13', 'etude-1', 'etude-2', 'etude-10', 'etude-3', 'etude-9', 'etude-12', 'etude-4']);
+    const links = await page.locator('.hall-navigation a').evaluateAll(items =>
+      items.map(item => [item.hash, item.textContent]));
+    assert.deepEqual(links, await page.locator('.exhibit-section').evaluateAll(items =>
+      items.map((item, index) => ['#' + item.id, String(index + 1).padStart(2, '0')])));
     await page.screenshot({ path: path.join(output, `exhibition-${engine}-hero.png`) });
     assert.equal(await page.locator('.entrance-credit').count(), 0);
     assert.equal(await page.locator('.scroll-cue').count(), 0);
@@ -167,7 +171,7 @@ async function checkMobileNeon(browser) {
     assert.equal((await stage.boundingBox()).width, final.width);
     assert.deepEqual(errors, []);
     await checkMobileNeon(browser);
-    console.log(`PASS ${engine}: entry, sustained flicker, twelve works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
+    console.log(`PASS ${engine}: entry, sustained flicker, thirteen works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

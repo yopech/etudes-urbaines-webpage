@@ -10,6 +10,13 @@ const assert=require('node:assert/strict');
   await page.locator('#neon-stage.is-active').waitFor();
   assert.equal(await page.locator('body').getAttribute('data-scroll-mode'),'native');
   await page.waitForFunction(()=>document.body.dataset.scrollMode==='locomotive');
+  await page.setViewportSize({width:1280,height:620});
+  await page.locator('.hall-navigation').waitFor();
+  assert(await page.locator('.hall-navigation a').evaluateAll(links => links.every(link => {
+    const rect = link.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= innerHeight;
+  })));
+  await page.setViewportSize({width:1440,height:1000});
   await page.mouse.move(1300,500);await page.mouse.wheel(0,650);
   await page.waitForTimeout(80);const early=await page.evaluate(()=>scrollY);
   await page.waitForTimeout(900);const late=await page.evaluate(()=>scrollY);

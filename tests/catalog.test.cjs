@@ -5,7 +5,7 @@ const path = require('node:path');
 const { works, dimensions, orderText } = require('../catalog.js');
 
 test('collection contains the published photographs', () => {
-  assert.deepEqual(works.map((w) => w.id), ['rescuer-03', 'tbilisi', 'city', 'kosmaj', 'norilsk-snow', 'norilsk-pipes', 'norilsk-night', 'norilsk-water', 'under-the-towers', 'snow-fence', 'shadows', 'sculpture']);
+  assert.deepEqual(works.map((w) => w.id), ['rescuer-03', 'tbilisi', 'city', 'kosmaj', 'norilsk-snow', 'norilsk-pipes', 'norilsk-night', 'norilsk-water', 'under-the-towers', 'snow-fence', 'shadows', 'sculpture', 'in-pursuit']);
   for (const work of works) assert.ok(fs.existsSync(path.join(__dirname, '..', work.source)));
 });
 test('3:2 photograph fits the landscape sheet without a material border', () => {

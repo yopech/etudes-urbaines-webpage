@@ -29,7 +29,11 @@
       description: 'Фары поезда освещают рельсы, жёлтый свет ложится на опоры моста, за ними светятся окна небоскрёбов.' },
     {"id": "snow-fence", "title": "Сквозь сетку", "location": "", "width": 3456, "height": 2592, "source": "assets/web/snow-fence-3200.jpg", "alt": "Фигуры на снегу за разорванной сеткой", "description": "Фигуры на снегу за разорванной сеткой."},
     {"id": "shadows", "title": "Тени", "location": "", "width": 4080, "height": 3072, "source": "assets/web/shadows-3200.jpg", "alt": "Человек сидит у оранжевой стены, по которой движутся тени прохожих", "description": "Человек сидит у оранжевой стены, по которой движутся тени прохожих."},
-    {"id": "sculpture", "title": "В сумерках", "location": "", "width": 3087, "height": 4116, "source": "assets/web/sculpture-3200.jpg", "alt": "Скульптура головы на заснеженном берегу в синих сумерках", "description": "Скульптура головы на заснеженном берегу в синих сумерках."}
+    {"id": "sculpture", "title": "В сумерках", "location": "", "width": 3087, "height": 4116, "source": "assets/web/sculpture-3200.jpg", "alt": "Скульптура головы на заснеженном берегу в синих сумерках", "description": "Скульптура головы на заснеженном берегу в синих сумерках."},
+    { id: 'in-pursuit', title: 'Вдогонку', location: '', width: 4608, height: 3456,
+      source: 'assets/web/in-pursuit-3200.jpg',
+      alt: 'Девочка в белом бежит за тёмной фигурой, скрывающейся за бетонной колонной с граффити',
+      description: 'Тёплый свет ложится на бетонные колонны. Девочка в белом бежит за фигурой в чёрном.' }
   ];
   const sizes = { small: { short: 40, long: 60, price: 5900 }, large: { short: 60, long: 90, price: 9900 } };
   function dimensions(work, key) {

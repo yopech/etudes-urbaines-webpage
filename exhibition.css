@@ -515,7 +515,6 @@ h3 {
   top: 50%;
   transform: translateY(-50%);
   display: grid;
-  gap: 8px;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.6s;
@@ -535,6 +534,17 @@ h3 {
   min-width: 44px;
   min-height: 44px;
   font-size: 12px;
+}
+@media (min-width: 701px) {
+  .hall-navigation {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - 16px);
+  }
+  .hall-navigation a {
+    height: 52px;
+    min-height: 0;
+  }
 }
 .hall-navigation a[aria-current="true"] {
   color: var(--ink);
@@ -1049,6 +1059,12 @@ select {
   gap: clamp(12px, 1.8svh, 20px);
 }
 @media (min-width: 701px) {
+  #etude-13 {
+    padding-block: 8svh;
+  }
+  #etude-13 .framed-artwork {
+    width: min(100%, calc(84svh * var(--art-ratio)));
+  }
   /* End the button at the visible frame, excluding the PNG's bottom 6%. */
   .lead-exhibit .framed-artwork {
     --frame-end: 0.94;
@@ -1088,3 +1104,4 @@ select {
 #etude-10 { --reflection: #53617b70; --reflection-secondary: #64788b40; }
 #etude-11 { --reflection: #a64e1c70; --reflection-secondary: #b25d2e40; }
 #etude-12 { --reflection: #2b3c6870; --reflection-secondary: #42578140; }
+#etude-13 { --reflection: #a76b396b; --reflection-secondary: #95635845; }
