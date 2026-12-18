@@ -98,7 +98,7 @@ async function checkMobileNeon(browser) {
     assert(print.y > final.y + final.height && print.y + print.height < 1000);
     assert.equal(await page.evaluate(() => document.querySelector('#exhibition').inert), false);
     assert.deepEqual(await page.locator('.exhibit-section').evaluateAll(sections => sections.map(section => section.id)),
-      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-13', 'etude-1', 'etude-2', 'etude-10', 'etude-3', 'etude-9', 'etude-12', 'etude-4']);
+      ['etude-5', 'etude-6', 'etude-7', 'etude-8', 'etude-11', 'etude-13', 'etude-1', 'etude-10', 'etude-9', 'etude-12', 'etude-4']);
     const links = await page.locator('.hall-navigation a').evaluateAll(items =>
       items.map(item => [item.hash, item.textContent]));
     assert.deepEqual(links, await page.locator('.exhibit-section').evaluateAll(items =>
@@ -109,7 +109,7 @@ async function checkMobileNeon(browser) {
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
     const hum = await page.locator('.neon-on').evaluate(el => el.getAnimations().map(a => a.animationName));
     assert(hum.includes('voltage-hum'));
-    for (let i = 1; i <= works.length; i++) {
+    for (const { number: i } of works) {
       const section = page.locator(`#etude-${i}`);
       await section.scrollIntoViewIfNeeded();
       await section.locator('.photo-window').hover();
@@ -132,9 +132,9 @@ async function checkMobileNeon(browser) {
     assert.equal(await page.locator('#zoom-toggle').getAttribute('aria-pressed'), 'true');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#inspection').isVisible(), false);
-    for (let i = 1; i <= works.length; i++) {
+    for (const { number: i, title } of works) {
       await page.locator(`#etude-${i} [data-order]`).click();
-      assert((await page.locator('#order-work').innerText()).includes(works[i - 1].title));
+      assert((await page.locator('#order-work').innerText()).includes(title));
       await page.locator('#order-size').selectOption('large');
       await page.locator('#order input[value="frame"]').check();
       const href = await page.locator('#telegram-order').getAttribute('href');
@@ -149,7 +149,7 @@ async function checkMobileNeon(browser) {
       await page.locator('#etude-1').scrollIntoViewIfNeeded();
       await page.waitForTimeout(350);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `horizontal overflow ${engine} ${width}`);
-      for (let i = 1; i <= works.length; i++) {
+      for (const { number: i } of works) {
         const rect = await page.locator(`#etude-${i} .museum-placard`).boundingBox();
         assert(rect.x >= 0 && rect.x + rect.width <= width + 1, `placard outside ${width}`);
       }
@@ -171,7 +171,7 @@ async function checkMobileNeon(browser) {
     assert.equal((await stage.boundingBox()).width, final.width);
     assert.deepEqual(errors, []);
     await checkMobileNeon(browser);
-    console.log(`PASS ${engine}: entry, sustained flicker, thirteen works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
+    console.log(`PASS ${engine}: entry, sustained flicker, eleven works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

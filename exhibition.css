@@ -257,8 +257,6 @@ main {
 #etude-7 { --reflection: #15545485; --reflection-secondary: #a6533f58; }
 #etude-8 { --reflection: #94253660; --reflection-secondary: #3c4f9350; }
 #etude-1 { --reflection: #a6622870; --reflection-secondary: #9c43374d; }
-#etude-2 { --reflection: #276b966b; --reflection-secondary: #498c8f50; }
-#etude-3 { --reflection: #2b467080; --reflection-secondary: #51598058; }
 #etude-9 { --reflection: #19585370; --reflection-secondary: #9c752f48; }
 #etude-4 { --reflection: #68646558; --reflection-secondary: #5f514747; }
 .exhibit-section::before,
@@ -374,17 +372,6 @@ main {
   --opening-right: 1096;
   --opening-bottom: 744;
   --photo-ratio: 1.5;
-}
-#etude-2.wood {
-  --wood-left: 60;
-  --wood-top: 58;
-  --wood-right: 1393;
-  --wood-bottom: 1012;
-  --opening-left: 292;
-  --opening-top: 282;
-  --opening-right: 1157;
-  --opening-bottom: 780;
-  --photo-ratio: calc(4 / 3);
 }
 .wood .framed-artwork {
   --wood-width: calc(var(--wood-right) - var(--wood-left));

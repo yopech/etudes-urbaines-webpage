@@ -9,11 +9,11 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
       viewport: { width: 390, height: 844 },
     });
     const page = await context.newPage();
-    await page.goto(base + "#etude-2");
+    await page.goto(base + "#etude-13");
     await page.waitForFunction(() =>
       document.body.classList.contains("exhibition-open"),
     );
-    await page.locator("#etude-2 [data-order]").click();
+    await page.locator("#etude-13 [data-order]").click();
     await page.locator("#order-size").selectOption("large");
     await page.locator("#order input[value=frame]").check();
     assert(
@@ -23,7 +23,7 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     );
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("#order").open);
-    await page.locator("#etude-2 [data-order]").click();
+    await page.locator("#etude-13 [data-order]").click();
     assert.equal(await page.locator("#order-size").inputValue(), "large");
     assert(await page.locator("#order input[value=frame]").isChecked());
     assert(
@@ -48,7 +48,7 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     );
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("#order").open);
-    await page.locator("#etude-3 [data-inspect]").first().click();
+    await page.locator("#etude-12 [data-inspect]").first().click();
     await page.locator("#inspect-order").click();
     await page.waitForTimeout(150);
     assert(
@@ -65,7 +65,7 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     await page.waitForFunction(() => !document.querySelector("#order").open);
     assert(
       await page.evaluate(() =>
-        document.activeElement.matches("#etude-3 [data-inspect]"),
+        document.activeElement.matches("#etude-12 [data-inspect]"),
       ),
     );
     for (const width of [320, 375, 390, 430, 768, 1440]) {
@@ -96,6 +96,19 @@ const base = process.env.EXHIBITION_URL || "http://127.0.0.1:4173/";
     assert(await fallback.locator(".static-gallery").isVisible());
     assert.equal(await fallback.locator(".static-gallery img").count(), require("../catalog.js").works.length);
     assert.equal(await fallback.locator(".static-gallery img").nth(5).getAttribute("alt"), "Вдогонку, 2025");
+    const links = await context.newPage();
+    const errors = [];
+    links.on("pageerror", error => errors.push(error.message));
+    await links.goto(base + "#view/11");
+    const shadows = links.locator("#inspection-photo");
+    await shadows.waitFor({ state: "visible" });
+    assert.deepEqual(await shadows.evaluate(img => [img.naturalWidth, img.naturalHeight]), [3200, 2409]);
+    for (const hash of ["#view/2", "#order/3"]) {
+      await links.goto(base + hash);
+      await links.locator("dialog[open]").waitFor({ state: "detached" });
+      assert.equal(await links.locator("#etude-2, #etude-3").count(), 0);
+    }
+    assert.deepEqual(errors, []);
     const broken = await context.newPage();
     await broken.route("**/neon-partial.jpg", (route) => route.abort());
     await broken.goto(base);

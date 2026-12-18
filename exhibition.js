@@ -5,9 +5,10 @@
   const catalog = globalThis.PrintCatalog;
   const works = sections.map((section) => {
     const id = Number(section.dataset.work);
-    const item = catalog.works[id - 1];
+    const item = catalog.works.find((work) => work.number === id);
     return {
       id,
+      item,
       title: item.title,
       place: item.location,
       section,
@@ -144,10 +145,10 @@
   }
   window.addEventListener("popstate", () => {
     const route = location.hash.match(/^#(view|order)\/(\d+)$/);
-    if (route) {
+    const work = route && works.find((item) => item.id === Number(route[2]));
+    if (work) {
       modalHistory = true;
       restoringHistory = true;
-      const work = works.find((item) => item.id === Number(route[2]));
       if (route[1] === "view") {
         order.close();
         if (!inspection.open) inspect(work, work.artwork);
@@ -169,9 +170,7 @@
     inspectionStatus.textContent = "Загрузка фотографии…";
     retryPhoto.hidden = true;
     zoom.disabled = true;
-    image.src = currentWork.id <= 4
-      ? `photo-${currentWork.id}.jpg`
-      : catalog.works[currentWork.id - 1].source;
+    image.src = currentWork.item.inspectionSource || currentWork.item.source;
   }
   image.addEventListener("load", () => {
     image.hidden = false;
@@ -208,7 +207,7 @@
     const framed =
       order.querySelector('input[name="order-edition"]:checked').value ===
       "frame";
-    const item = catalog.works[currentWork.id - 1];
+    const item = currentWork.item;
     const geometry = catalog.dimensions(item, size.value);
     const dimensions = catalog.formatDimensions(
       geometry.sheetWidth,
@@ -227,7 +226,10 @@
       `Лист ${dimensions} см, изображение ≈ ${imageDimensions} см, без обрезки. Отпечаток ${price} ₽. ${framed ? "Рама и сборка рассчитываются отдельно." : "Защитная упаковка и тубус включены."} Доставка отдельно. Срок подтвердит автор.`;
     const frameInfo = document.querySelector("#order-frame-note");
     frameInfo.hidden = !framed;
-    frameInfo.textContent = `${(["Тёплое дерево", "Морёный дуб", "Графитовый алюминий", "Кованая сталь"][currentWork.id - 1] || "Графитовый алюминий")} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
+    const frame = currentWork.section.classList.contains("wood")
+      ? "Тёплое дерево"
+      : "Графитовый алюминий";
+    frameInfo.textContent = `${frame} – экспозиционный вариант. Стоимость рамы рассчитывается отдельно.`;
     orderMessage = `Здравствуйте, Игорь! Хочу заказать «${currentWork.title}»${currentWork.place ? ` (${currentWork.place})` : ""}.\nЛист: ${dimensions} см, с сохранением пропорций оригинала.\nFujicolor Crystal Archive DPII Silk.\nКомплектация: ${framed ? "в кастомной раме, прошу рассчитать оформление и сборку" : "только отпечаток, без рамы и паспарту, доставка в тубусе"}.\nЦена отпечатка: ${price} ₽.\nПодскажите итоговую стоимость, срок и доставку.`;
     document.querySelector("#telegram-order").href =
       `https://t.me/yopech?text=${encodeURIComponent(orderMessage)}`;
@@ -240,7 +242,7 @@
     const edition = draft?.edition || "print";
     size.value = draft?.size || "small";
     for (const option of size.options) {
-      const d = catalog.dimensions(catalog.works[work.id - 1], option.value);
+      const d = catalog.dimensions(work.item, option.value);
       option.textContent = `${catalog.formatDimensions(d.sheetWidth, d.sheetHeight)} см – ${catalog.formatPrice(catalog.sizes[option.value].price)}`;
     }
     order.querySelector(`input[value="${edition}"]`).checked = true;
