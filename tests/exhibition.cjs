@@ -170,8 +170,21 @@ async function checkMobileNeon(browser) {
     assert.equal(await page.locator('#exhibition').evaluate(el => el.inert), false);
     assert.equal((await stage.boundingBox()).width, final.width);
     assert.deepEqual(errors, []);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(url);
+    await page.locator('body.exhibition-open').waitFor();
+    await page.evaluate(() => window.ExhibitionScroll.to(620, { immediate: true }));
+    await page.waitForFunction(() => window.scrollY === 620);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#neon-stage.is-active').waitFor();
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    assert((await stage.boundingBox()).y >= 0);
+    await page.locator('body.exhibition-open').waitFor();
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+
     await checkMobileNeon(browser);
-    console.log(`PASS ${engine}: entry, sustained flicker, eleven works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
+    console.log(`PASS ${engine}: entry, reload after scrolling, sustained flicker, eleven works, inspection, order drafts, accessibility, 320–1440px, compact sign`);
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

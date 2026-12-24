@@ -71,5 +71,12 @@
     gallery.inert = false;
     gallery.removeAttribute("aria-hidden");
     document.body.classList.add("exhibition-open");
+
+    // Let history remember scroll positions again once the entrance and page load are done.
+    const restoreHistoryScrolling = () => {
+      requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+    };
+    if (document.readyState === "complete") restoreHistoryScrolling();
+    else window.addEventListener("load", restoreHistoryScrolling, { once: true });
   };
 })();

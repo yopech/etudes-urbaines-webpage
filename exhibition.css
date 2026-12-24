@@ -29,6 +29,10 @@ html {
 html.has-smooth-scroll {
   scroll-behavior: auto !important;
 }
+html:has(body:not(.exhibition-open)):not(:has(.static-gallery)) {
+  overflow: hidden;
+  overflow-anchor: none;
+}
 body {
   height: 100vh;
   overflow: hidden;
@@ -218,17 +222,6 @@ main {
   isolation: isolate;
   visibility: hidden;
 }
-/* Keep the wall texture continuous behind the individual light pools. */
-#exhibition::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("concrete-tile.jpg") repeat center top / 520px;
-  opacity: 0.075;
-  mask-image: linear-gradient(transparent, #000 120px, #000 calc(100% - 180px), transparent);
-}
 .is-compact + #exhibition {
   visibility: visible;
 }
@@ -259,15 +252,12 @@ main {
 #etude-1 { --reflection: #a6622870; --reflection-secondary: #9c43374d; }
 #etude-9 { --reflection: #19585370; --reflection-secondary: #9c752f48; }
 #etude-4 { --reflection: #68646558; --reflection-secondary: #5f514747; }
-.exhibit-section::before,
-.exhibit-section::after {
+.exhibit-section::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -1;
-}
-.exhibit-section::before {
   background:
     radial-gradient(ellipse 56% 53% at var(--picture-x) var(--picture-y),
       var(--reflection), transparent 94%),
@@ -276,15 +266,6 @@ main {
   mask-image: linear-gradient(
     transparent, #0001 5%, #0006 11%, #000c 18%, #000 28% 72%,
     #000c 82%, #0006 89%, #0001 95%, transparent
-  );
-}
-.exhibit-section::after {
-  background: url("concrete-tile.jpg") repeat center / 520px;
-  mix-blend-mode: soft-light;
-  opacity: 0.48;
-  mask-image: radial-gradient(
-    ellipse 72% 50% at 50% 50%,
-    #000 38%, #000c 58%, #0007 72%, #0002 88%, transparent
   );
 }
 .exhibit-layout {
