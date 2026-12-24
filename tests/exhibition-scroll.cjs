@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
    return {
     x: rect.x + rect.width / 2,
     y: rect.y + rect.height / 2,
-    top: scrollY + document.querySelector(link.hash).getBoundingClientRect().top,
+    top: window.ExhibitionScroll.workTop(document.querySelector(link.hash)),
    };
   }));
   const client = await mobileContext.newCDPSession(mobile);

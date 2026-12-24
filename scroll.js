@@ -46,10 +46,18 @@
       engine.resize();
     }
   }
+  function workTop(section) {
+    const bounds = section.getBoundingClientRect();
+    const centering = Math.max(0, (window.innerHeight - bounds.height) / 2);
+    return Math.max(0, window.scrollY + bounds.top - centering);
+  }
   function to(target, { immediate = false, offset = 0 } = {}) {
-    const destination =
+    let destination =
       typeof target === "string" ? document.querySelector(target) : target;
     if (destination == null) return;
+    if (destination instanceof Element && destination.matches(".exhibit-section")) {
+      destination = workTop(destination);
+    }
     if (engine) {
       engine.resize();
       engine.scrollTo(destination, {
@@ -100,7 +108,6 @@
     if (!event.isPrimary || gesture) return;
     suppressClick = false;
     if (event.pointerType === "mouse" || !canScrub()) return;
-    const scroll = window.scrollY;
     const bounds = navigation.getBoundingClientRect();
     const horizontal = bounds.width > bounds.height;
     const stops = [...navigation.querySelectorAll("a[href^='#']")].map((link) => {
@@ -108,7 +115,7 @@
       const section = document.querySelector(link.hash);
       return {
         position: horizontal ? left + width / 2 : top + height / 2,
-        top: scroll + section.getBoundingClientRect().top,
+        top: workTop(section),
       };
     });
     if (stops.length < 2) return;
@@ -190,6 +197,6 @@
     }
   });
   window.addEventListener("pageshow", sync);
-  globalThis.ExhibitionScroll = { to };
+  globalThis.ExhibitionScroll = { to, workTop };
   sync();
 })();

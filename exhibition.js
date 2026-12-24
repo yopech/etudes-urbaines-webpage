@@ -25,10 +25,9 @@
   function measure() {
     const scroll = window.scrollY;
     geometry = works.map(({ section, artwork }) => {
-      const bounds = section.getBoundingClientRect();
       const art = artwork.querySelector(".photo-window").getBoundingClientRect();
       return {
-        sectionCenter: bounds.top + scroll + bounds.height / 2,
+        workTop: globalThis.ExhibitionScroll.workTop(section),
         photoCenter: art.top + scroll + art.height / 2,
         photoHeight: art.height,
       };
@@ -51,8 +50,8 @@
 
     let closest = -1;
     let distance = Infinity;
-    geometry.forEach(({ sectionCenter, photoCenter, photoHeight }, index) => {
-      const next = Math.abs(sectionCenter - viewportCenter);
+    geometry.forEach(({ workTop, photoCenter, photoHeight }, index) => {
+      const next = Math.abs(workTop - scroll);
       if (next < distance) {
         distance = next;
         closest = index;

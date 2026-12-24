@@ -226,14 +226,13 @@ main {
   visibility: visible;
 }
 .exhibit-section {
+  --exhibit-spacing: clamp(32px, 4svh, 42px);
   position: relative;
   isolation: isolate;
   overflow: clip;
-  min-height: 100vh;
-  min-height: 100svh;
   display: flex;
   align-items: center;
-  padding: clamp(88px, 13svh, 156px) max(64px, 6vw);
+  padding: var(--exhibit-spacing) max(64px, 6vw);
   --picture-x: 35%;
   --label-x: 70%;
   --picture-y: 45%;
@@ -832,10 +831,9 @@ select {
   .hero.is-compact .neon-mount {
     width: min(68vw, 53svh);
   }
-  .exhibit-section,
-  .exhibit-section.label-left {
-    padding: 64px 2vw 80px;
-    min-height: 84svh;
+  .exhibit-section {
+    --exhibit-spacing: 26px;
+    padding-inline: 2vw;
     --picture-x: 50%;
     --label-x: 50%;
     --picture-y: 37%;
@@ -1014,8 +1012,7 @@ select {
 }
 
 .exhibit-section.lead-exhibit {
-  padding: 12px 2vw clamp(72px, 12vw, 140px);
-  min-height: 0;
+  padding: 12px 2vw var(--exhibit-spacing);
   --picture-x: 47%;
   --label-x: 50%;
   --picture-y: 44%;
@@ -1027,9 +1024,6 @@ select {
   gap: clamp(12px, 1.8svh, 20px);
 }
 @media (min-width: 701px) {
-  #etude-13 {
-    padding-block: 8svh;
-  }
   #etude-13 .framed-artwork {
     width: min(100%, calc(84svh * var(--art-ratio)));
   }
@@ -1052,7 +1046,7 @@ select {
     width: min(100%, calc((78svh - 52px - env(safe-area-inset-bottom, 0px)) * var(--art-ratio)));
   }
   .exhibit-section.lead-exhibit {
-    padding: 2px 0 76px;
+    padding: 2px 0 var(--exhibit-spacing);
     --picture-y: 38%;
     --label-y: 66%;
   }
